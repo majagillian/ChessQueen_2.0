@@ -25,6 +25,8 @@ window.I18N = {
     language: 'Sprache', boardTheme: 'Schachbrett', moveFeedback: 'Zugbewertung nach jedem Zug anzeigen',
     viewHelp: '1D = flach & schlicht, 2D = klassisch von oben, 3D = Holzbrett räumlich',
     resetData: 'Alle Daten löschen', confirmReset: 'Wirklich alle Statistiken löschen?',
+    customColors: 'Eigene Farben', colorsHelp: 'Gilt für 1D, 2D und 3D.', resetColors: 'Standardfarben',
+    c_light: 'Helle Felder', c_dark: 'Dunkle Felder', c_frame: 'Rahmen', c_pw: 'Weiße Figuren', c_pb: 'Schwarze Figuren',
     t_classic: 'Klassisch', t_forest: 'Wald', t_wood: 'Holz', t_marble: 'Marmor', t_ocean: 'Ozean', t_night: 'Nacht', t_tournament: 'Turnier',
     pointsEarned: 'Punkte erhalten', hintsLeft: 'Hinweise', saved: 'Gespeichert'
   },
@@ -53,6 +55,8 @@ window.I18N = {
     language: 'Language', boardTheme: 'Board', moveFeedback: 'Show move rating after each move',
     viewHelp: '1D = flat & simple, 2D = classic top view, 3D = spatial wooden board',
     resetData: 'Delete all data', confirmReset: 'Really delete all statistics?',
+    customColors: 'Custom colours', colorsHelp: 'Applies to 1D, 2D and 3D.', resetColors: 'Default colours',
+    c_light: 'Light squares', c_dark: 'Dark squares', c_frame: 'Frame', c_pw: 'White pieces', c_pb: 'Black pieces',
     t_classic: 'Classic', t_forest: 'Forest', t_wood: 'Wood', t_marble: 'Marble', t_ocean: 'Ocean', t_night: 'Night', t_tournament: 'Tournament',
     pointsEarned: 'points earned', hintsLeft: 'Hints', saved: 'Saved'
   }

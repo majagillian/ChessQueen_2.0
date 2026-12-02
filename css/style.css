@@ -176,6 +176,18 @@ h3 { margin: 4px 0 10px; font-size: 20px; }
 .theme-btn .light { background: var(--light); }
 .theme-btn .dark { background: var(--dark); }
 
+/* ---------- Eigene Farben (Einstellungen) ---------- */
+.custom-board .sq.light { background: var(--light); }
+.custom-board .sq.dark { background: var(--dark); }
+.color-preview { margin-bottom: 12px; }
+.color-preview .pv { display: grid; grid-template-columns: repeat(6, 1fr); border: 6px solid var(--frame); border-radius: 8px; overflow: hidden; }
+.color-preview .pv i { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+.color-preview .pv i.light { background: var(--light); }
+.color-preview .pv i.dark { background: var(--dark); }
+.colors { display: flex; flex-direction: column; gap: 6px; }
+.color-row { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 4px 4px 4px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
+.color-row input { width: 64px; height: 44px; border: 2px solid var(--line); border-radius: 10px; background: #fff; padding: 2px; }
+
 /* ---------- Ansicht 1D: flach & schlicht, Buchstaben statt Figuren ---------- */
 .view-1d .frame { border-radius: 0; }
 .pc1 {
@@ -183,8 +195,8 @@ h3 { margin: 4px 0 10px; font-size: 20px; }
   display: flex; align-items: center; justify-content: center;
   font: 600 clamp(14px, 5vw, 24px) 'Fredoka', sans-serif;
 }
-.pc1.w { background: #fff; color: #14532D; border: 2px solid #14532D; }
-.pc1.b { background: #14532D; color: #fff; border: 2px solid #fff; }
+.pc1.w { background: var(--pw, #fff); color: #14532D; border: 2px solid #14532D; }
+.pc1.b { background: var(--pb, #14532D); color: #fff; border: 2px solid #fff; }
 
 /* ---------- Ansicht 3D: three.js-Canvas (siehe js/board3d.js) ---------- */
 .board3d { display: none; width: 100%; }

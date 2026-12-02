@@ -134,6 +134,28 @@
       '<button class="theme-btn theme-' + th + (Store.settings.theme === th ? ' on' : '') + '" data-theme="' + th + '">' +
       '<span class="mini"><i class="light"></i><i class="dark"></i><i class="dark"></i><i class="light"></i></span>' +
       '<b>' + t('t_' + th) + '</b></button>').join('');
+    renderColors();
+  }
+
+  // Farbwähler + Vorschau (zeigt aktuelle Farben: eigene oder vom Theme)
+  function renderColors() {
+    const prev = $('colorPreview');
+    prev.className = 'board-wrap color-preview theme-' + Store.settings.theme;
+    Board.applyColors(prev);
+    const pc = (code, light) => '<i class="' + (light ? 'light' : 'dark') + '"><svg class="pc" viewBox="0 0 40 40"><use href="#' + code + '"/></svg></i>';
+    prev.innerHTML = '<div class="pv">' + pc('wk', true) + pc('bq', false) + pc('wn', true) + pc('bn', false) + pc('wr', true) + pc('bp', false) + '</div>';
+    const st = getComputedStyle(prev);
+    const toHex = v => {
+      v = v.trim();
+      if (/^#[0-9a-f]{6}$/i.test(v)) return v;
+      if (/^#[0-9a-f]{3}$/i.test(v)) return '#' + v.slice(1).split('').map(c => c + c).join('');
+      return '#000000';
+    };
+    const defaults = { light: st.getPropertyValue('--light'), dark: st.getPropertyValue('--dark'), frame: st.getPropertyValue('--frame'), pw: '#ffffff', pb: '#000000' };
+    document.querySelectorAll('[data-color]').forEach(inp => {
+      const k = inp.dataset.color;
+      inp.value = toHex(Store.settings.colors[k] || defaults[k]);
+    });
   }
 
   /* ---------- Profil + Diagramme ---------- */
@@ -274,7 +296,11 @@
       const o = e.target.closest('[data-open]');
       if (o) startGame(o.dataset.open);
       const th = e.target.closest('[data-theme]');
-      if (th) { Store.settings.theme = th.dataset.theme; Store.save(); renderSettings(); }
+      if (th) {
+        // Theme wählen setzt eigene Brettfarben zurück (Figurenfarben bleiben)
+        Object.assign(Store.settings.colors, { light: '', dark: '', frame: '' });
+        Store.settings.theme = th.dataset.theme; Store.save(); renderSettings();
+      }
     });
     bindSeg('segDiff', 'difficulty', Number); bindSeg('segDiff2', 'difficulty', Number);
     bindSeg('segColor', 'color'); bindSeg('segColor2', 'color');
@@ -293,6 +319,17 @@
       const order = ['1d', '2d', '3d'];
       Store.settings.view = order[(order.indexOf(Store.settings.view) + 1) % 3];
       Store.save(); Game.render();
+    };
+    document.querySelectorAll('[data-color]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        Store.settings.colors[inp.dataset.color] = inp.value;
+        Store.save();
+        Board.applyColors($('colorPreview'));
+      });
+    });
+    $('btnColorsReset').onclick = () => {
+      Store.settings.colors = { light: '', dark: '', frame: '', pw: '', pb: '' };
+      Store.save(); renderSettings();
     };
     $('btnReset').onclick = () => UI.confirm(t('confirmReset'), () => { Store.reset(); show('home'); });
     Board.init($('board'), sq => Game.tap(sq));

@@ -4,7 +4,8 @@ window.Store = (function () {
   const KEY = 'chessqueen_v1';
 
   const defaults = {
-    settings: { lang: 'de', theme: 'classic', view: '2d', difficulty: 2, color: 'w', feedback: true },
+    settings: { lang: 'de', theme: 'classic', view: '2d', difficulty: 2, color: 'w', feedback: true,
+      colors: { light: '', dark: '', frame: '', pw: '', pb: '' } }, // leere Farbe = Standard
     profile: { name: 'Spieler', elo: 800, points: 0 },
     games: [],   // {date, result, diff, elo, acc, moves}
     current: null // gespeicherte laufende Partie
@@ -19,6 +20,9 @@ window.Store = (function () {
     games: data.games || [],
     current: data.current || null
   };
+
+  // Farbobjekt immer vollständig
+  data.settings.colors = Object.assign({ light: '', dark: '', frame: '', pw: '', pb: '' }, data.settings.colors);
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* Speicher voll/gesperrt – ignorieren */ }

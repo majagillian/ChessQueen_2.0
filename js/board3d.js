@@ -123,36 +123,82 @@ window.Board3D = (function () {
         const v = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.26, 0.07), mat); v.position.y = 1.24; g.add(v);
         const h = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.07, 0.07), mat); h.position.y = 1.27; g.add(h);
         break;
-      case 'n': {
-        g.add(lathe(BASE.concat([[0.24, 0.22], [0.22, 0.28], [0, 0.28]]), mat));
-        // Pferdekopf als ausgeformte Silhouette
-        const s = new THREE.Shape();
-        s.moveTo(0.22, 0.27);
-        s.bezierCurveTo(0.28, 0.45, 0.27, 0.6, 0.2, 0.72);     // Nacken
-        s.bezierCurveTo(0.16, 0.84, 0.13, 0.93, 0.08, 0.98);   // Mähne
-        s.lineTo(0.07, 1.09); s.lineTo(0.0, 0.99);             // Ohr
-        s.bezierCurveTo(-0.07, 0.97, -0.14, 0.92, -0.2, 0.82); // Stirn
-        s.bezierCurveTo(-0.25, 0.76, -0.3, 0.72, -0.31, 0.66); // Nase
-        s.lineTo(-0.29, 0.6);
-        s.bezierCurveTo(-0.25, 0.56, -0.19, 0.57, -0.13, 0.6); // Maul/Kinn
-        s.bezierCurveTo(-0.07, 0.56, -0.05, 0.47, -0.12, 0.38); // Kehle
-        s.bezierCurveTo(-0.17, 0.33, -0.2, 0.3, -0.21, 0.27);  // Brust
-        s.lineTo(0.22, 0.27);
-        const geo = new THREE.ExtrudeGeometry(s, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 4, curveSegments: 14 });
-        geo.translate(0, 0, -0.1);
-        g.add(new THREE.Mesh(geo, mat));
+      case 'n':
+        makeKnight(g, mat);
         break;
-      }
     }
     g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     g.scale.setScalar(1.12);
     return g;
   }
 
+  // Springer: geformter Pferdekopf mit Verjüngung, Mähne, Ohren, Augen und Nüstern
+  const DETAIL = new THREE.MeshStandardMaterial({ color: 0x0b0806, roughness: 0.3 });
+  function makeKnight(g, mat) {
+    g.add(lathe(BASE.concat([[0.25, 0.2], [0.24, 0.26], [0.2, 0.29], [0, 0.29]]), mat));
+    const s = new THREE.Shape();
+    s.moveTo(0.24, 0.28);
+    s.bezierCurveTo(0.3, 0.45, 0.28, 0.62, 0.2, 0.76);       // Nacken hinten
+    s.bezierCurveTo(0.15, 0.86, 0.12, 0.93, 0.06, 0.99);     // Genick
+    s.lineTo(-0.02, 1.0);
+    s.bezierCurveTo(-0.1, 0.98, -0.17, 0.9, -0.22, 0.82);    // Stirn
+    s.bezierCurveTo(-0.27, 0.75, -0.32, 0.7, -0.33, 0.65);   // Nasenrücken
+    s.bezierCurveTo(-0.34, 0.6, -0.3, 0.57, -0.25, 0.57);    // Maul
+    s.lineTo(-0.2, 0.59);                                    // Maulspalte
+    s.bezierCurveTo(-0.15, 0.58, -0.1, 0.56, -0.06, 0.6);    // Unterkiefer
+    s.bezierCurveTo(-0.02, 0.54, -0.06, 0.46, -0.14, 0.4);   // Kehle
+    s.bezierCurveTo(-0.2, 0.36, -0.24, 0.32, -0.24, 0.28);   // Brust
+    s.lineTo(0.24, 0.28);
+    const geo = new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 5, curveSegments: 18 });
+    geo.translate(0, 0, -0.08);
+    // Verjüngung: Maul schmaler als Nacken, Stirn etwas schmaler
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      const fx = 0.55 + 0.45 * Math.min(1, Math.max(0, (x + 0.32) / 0.5));
+      const fy = y > 0.85 ? 1 - (y - 0.85) * 1.3 : 1;
+      pos.setZ(i, pos.getZ(i) * fx * fy);
+    }
+    geo.computeVertexNormals();
+    g.add(new THREE.Mesh(geo, mat));
+    // Mähne als Kamm entlang des Nackens
+    [[0.29, 0.48], [0.29, 0.58], [0.27, 0.67], [0.23, 0.76], [0.18, 0.84], [0.13, 0.91], [0.08, 0.97]].forEach(([x, y]) => {
+      const m = sphere(0.05, y, mat);
+      m.position.x = x; m.scale.set(1, 1.2, 0.7);
+      g.add(m);
+    });
+    // Ohren
+    [-1, 1].forEach(side => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.13, 10), mat);
+      ear.position.set(0.03, 1.05, side * 0.045);
+      ear.rotation.z = -0.25;
+      g.add(ear);
+      // Augen und Nüstern auf beiden Seiten
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), DETAIL);
+      eye.position.set(-0.1, 0.86, side * 0.105);
+      g.add(eye);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), DETAIL);
+      nose.position.set(-0.3, 0.64, side * 0.075);
+      g.add(nose);
+    });
+  }
+
+  // Figurenfarben (Standard: helles und dunkles Holz); eigene Farben aus den Einstellungen
+  const DEF_W = '#ecd8b6', DEF_B = '#4a3a30';
+  let matW, matB, pieceColorKey = '';
+  function setPieceColors(w, b) {
+    const key = w + b;
+    if (key === pieceColorKey) return;
+    pieceColorKey = key;
+    matW.color.set(w).convertSRGBToLinear();
+    matB.color.set(b).convertSRGBToLinear();
+  }
+
   function buildTemplates() {
     // helles Holz (Buchsbaum) und dunkles Holz (Ebenholz)
-    const white = new THREE.MeshStandardMaterial({ color: 0xd8b27a, roughness: 0.5 });
-    const black = new THREE.MeshStandardMaterial({ color: 0x1c120d, roughness: 0.5 });
+    const white = matW = new THREE.MeshStandardMaterial({ roughness: 0.5 });
+    const black = matB = new THREE.MeshStandardMaterial({ roughness: 0.45 });
+    setPieceColors(DEF_W, DEF_B);
     'pnbrqk'.split('').forEach(t => {
       templates['w' + t] = makePiece(t, white);
       templates['b' + t] = makePiece(t, black);
@@ -259,7 +305,13 @@ window.Board3D = (function () {
       if (bestI >= 0 && animate) {
         const from = oldList.splice(bestI, 1)[0];
         const item = pieceMeshes[from];
-        anims.push({ mesh: item.mesh, from: sqPos(from), to: sqPos(sq), t0: now, type: 'move' });
+        const a = { mesh: item.mesh, from: sqPos(from), to: sqPos(sq), t0: now, type: 'move', dur: ANIM_MS };
+        if (code[1] === 'n') {
+          // Springer: echter Sprung mit Neigung in Sprungrichtung
+          const d = a.to.clone().sub(a.from).normalize();
+          Object.assign(a, { knight: true, dur: 650, axis: new THREE.Vector3(d.z, 0, -d.x), baseQ: item.mesh.quaternion.clone() });
+        }
+        anims.push(a);
         next[sq] = item;
       } else {
         const mesh = templates[code].clone();
@@ -312,6 +364,7 @@ window.Board3D = (function () {
       boardMesh.material[2] = new THREE.MeshStandardMaterial({ map: boardTexture(colors, flipped), roughness: 0.55 });
       boardMesh.material[0].color.set(colors.frame).multiplyScalar(0.7);
     }
+    setPieceColors(Store.settings.colors && Store.settings.colors.pw || DEF_W, Store.settings.colors && Store.settings.colors.pb || DEF_B);
     syncPieces(game);
     addMarks(marks, legal, game);
     startLoop();
@@ -324,12 +377,26 @@ window.Board3D = (function () {
     requestAnimationFrame(tick);
   }
   function tick(now) {
+    const later = [];
     anims = anims.filter(a => {
-      const t = Math.min(1, Math.max(0, (now - a.t0) / ANIM_MS));
+      const t = Math.min(1, Math.max(0, (now - a.t0) / (a.dur || ANIM_MS)));
       const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // weiche Bewegung
       if (a.type === 'move') {
         a.mesh.position.lerpVectors(a.from, a.to, e);
-        a.mesh.position.y = Math.sin(Math.PI * e) * 0.6; // Figur hebt im Bogen ab
+        if (a.knight) {
+          const tj = t; // linearer Verlauf = natürliche Sprungparabel
+          a.mesh.position.lerpVectors(a.from, a.to, tj);
+          a.mesh.position.y = 4 * 1.4 * tj * (1 - tj);        // hoher Bogen
+          const tilt = Math.sin(Math.PI * 2 * tj) * 0.4;      // Absprung vorneigen, Landung zurück
+          a.mesh.quaternion.copy(a.baseQ).premultiply(new THREE.Quaternion().setFromAxisAngle(a.axis, tilt));
+          if (t >= 1) later.push({ mesh: a.mesh, t0: now, type: 'land', dur: 220 });
+        } else {
+          a.mesh.position.y = Math.sin(Math.PI * e) * 0.25;  // andere Figuren gleiten mit leichtem Anheben
+        }
+      } else if (a.type === 'land') {
+        // kleines Abfedern nach der Landung
+        const k = Math.sin(Math.PI * t) * 0.12;
+        a.mesh.scale.set(1.12 * (1 + k * 0.5), 1.12 * (1 - k), 1.12 * (1 + k * 0.5));
       } else if (a.type === 'grow') {
         a.mesh.scale.setScalar(Math.max(0.01, e * 1.12));
       } else if (a.type === 'shrink') {
@@ -337,7 +404,7 @@ window.Board3D = (function () {
         if (t >= 1) scene.remove(a.mesh);
       }
       return t < 1;
-    });
+    }).concat(later);
     pulsing.forEach(p => { p.mat.opacity = p.op * (0.75 + 0.25 * Math.sin(now / 160)); });
     renderer.render(scene, camera);
     const visible = container.offsetParent !== null;

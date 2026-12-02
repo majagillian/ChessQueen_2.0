@@ -170,6 +170,20 @@
         <label class="lbl" data-i18n="boardTheme"></label>
         <div class="themes" id="themes"></div>
       </div>
+      <!-- Eigene Farben für Brett und Figuren -->
+      <div class="card">
+        <label class="lbl" data-i18n="customColors"></label>
+        <div class="board-wrap color-preview" id="colorPreview"></div>
+        <div class="colors">
+          <label class="color-row"><span data-i18n="c_light"></span><input type="color" data-color="light"></label>
+          <label class="color-row"><span data-i18n="c_dark"></span><input type="color" data-color="dark"></label>
+          <label class="color-row"><span data-i18n="c_frame"></span><input type="color" data-color="frame"></label>
+          <label class="color-row"><span data-i18n="c_pw"></span><input type="color" data-color="pw"></label>
+          <label class="color-row"><span data-i18n="c_pb"></span><input type="color" data-color="pb"></label>
+        </div>
+        <p class="muted small" data-i18n="colorsHelp"></p>
+        <button class="btn ghost" id="btnColorsReset" data-i18n="resetColors"></button>
+      </div>
       <button class="btn danger pad-btn" id="btnReset" data-i18n="resetData"></button>
     </section>
   </main>

@@ -24,6 +24,7 @@ window.Board = (function () {
     const { game, flipped, marks = {}, legal = [], view, theme } = opts;
     const wrap = el.parentElement.parentElement;
     wrap.className = 'board-wrap view-' + view + ' theme-' + theme;
+    applyColors(wrap);
     const box3d = document.getElementById('board3d');
     // 3D-Ansicht: echte 3D-Grafik (three.js); Rückfall auf 2D, falls WebGL fehlt
     if (view === '3d' && !no3d) {
@@ -72,5 +73,16 @@ window.Board = (function () {
       '<div class="cf cb">' + row(files) + '</div>';
   }
 
-  return { init, render };
+  // Eigene Farben als CSS-Variablen setzen (leer = Farbe des Themes)
+  function applyColors(target) {
+    const col = Store.settings.colors || {};
+    ['light', 'dark', 'frame', 'pw', 'pb'].forEach(k => {
+      if (col[k]) target.style.setProperty('--' + k, col[k]); else target.style.removeProperty('--' + k);
+    });
+    if (col.frame) target.style.setProperty('--frame3d', col.frame); else target.style.removeProperty('--frame3d');
+    // eigene Feldfarben ersetzen auch Holz-/Marmor-Muster
+    target.classList.toggle('custom-board', !!(col.light || col.dark));
+  }
+
+  return { init, render, applyColors };
 })();
