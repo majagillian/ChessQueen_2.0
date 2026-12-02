@@ -36,7 +36,7 @@ window.Store = (function () {
 
   // Partie-Ergebnis eintragen, Elo schätzen und Punkte vergeben
   function recordGame(result, diff, acc, moves) {
-    const opp = Engine.LEVELS[diff].elo;
+    const opp = (LEVELS[diff] || LEVELS[2]).elo;
     const me = data.profile.elo;
     const expected = 1 / (1 + Math.pow(10, (opp - me) / 400));
     const score = result === 'win' ? 1 : result === 'draw' ? 0.5 : 0;

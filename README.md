@@ -5,7 +5,7 @@ Mobile Web-App (PWA) für Android im Hochformat. Hauptsprache Deutsch, zusätzli
 
 ## Funktionen (MVP)
 
-- 4 Schwierigkeitsstufen (Anfänger, Leicht, Mittel, Schwer)
+- **6 realistische Schwierigkeitsstufen** von ca. Elo 800 bis 2400 (Stockfish-Engine, offline)
 - Farbe wählen: Weiß, Schwarz oder Zufall
 - Ansichten **1D** (flach, Buchstaben), **2D** (klassisch, Koordinaten am Rahmen) und **3D** (echte 3D-Grafik mit three.js: gedrechselte Holzfiguren, Licht & Schatten, **animierte Züge** – der Springer springt wirklich im Bogen)
 - 7 Schachbretter (Klassisch, Wald, Holz, Marmor, Ozean, Nacht, Turnier)
@@ -93,7 +93,10 @@ index.html          Alle Screens (Start, Spiel, Ergebnis, Eröffnungen, Profil, 
 css/style.css       Design (Farbpalette „Wald“), Brett-Themes, 1D/2D/3D-Ansichten
 js/app.js           Navigation, Seitenmenü, Einstellungen, Statistik-Diagramme, Konfetti
 js/game.js          Spiellogik: Züge, Hinweise, Zurücknehmen, KI-Verzögerung, Eröffnungstrainer, Analyse
-js/engine.js        Schach-KI (Alpha-Beta-Suche + Bewertung), Schwierigkeitsstufen, Analyse
+js/levels.js        Schwierigkeitsstufen (Elo + Engine-Einstellungen)
+js/stockfish.js     Anbindung der Stockfish-Engine (UCI im Web Worker)
+js/lib/stockfish/   Stockfish 19 lite (WASM, GPLv3)
+js/engine.js        Eingebaute Ersatz-KI (Alpha-Beta-Suche), falls Stockfish nicht lädt
 js/engine-worker.js KI im Hintergrund-Thread
 js/ai.js            Schnittstelle zur KI (Worker oder direkt)
 js/sound.js         Töne (WebAudio) und Vibration
@@ -112,6 +115,25 @@ capacitor.config.json  Einstellungen für die Android-App
 assets/             Schrift Fredoka, App-Icon
 ```
 
+## Schwierigkeitsstufen
+
+| Stufe | ca. Elo | Umsetzung |
+|---|---|---|
+| Anfänger | 800 | Stockfish, Skill Level 0, Suchtiefe 1, gelegentliche Zufallszüge |
+| Leicht | 1100 | Stockfish, Skill Level 0, Suchtiefe 3 |
+| Mittel | 1400 | Stockfish mit kalibrierter Elo-Begrenzung (UCI_Elo 1400) |
+| Schwer | 1700 | UCI_Elo 1700 |
+| Experte | 2000 | UCI_Elo 2000 |
+| Meister | 2400 | UCI_Elo 2400 |
+
+Stockfish begrenzt seine Stärke ab Elo 1320 selbst (kalibriert gegen Rating-Listen).
+Die Stufen Anfänger und Leicht liegen darunter; sie wurden mit Testpartien gegen die
+kalibrierte Stufe Elo 1320 eingemessen. Die Werte sind Richtwerte, keine offiziellen FIDE-Wertungen.
+
+Hinweise und Zuganalyse nutzen Stockfish mit voller Stärke.
+Wird die App per Doppelklick (`file://`) geöffnet, kann Stockfish nicht laden – dann spielt die
+eingebaute, deutlich schwächere Ersatz-KI und die Elo-Angaben stimmen nicht.
+
 ## Farbmarkierungen
 
 | Farbe | Bedeutung |
@@ -126,5 +148,6 @@ assets/             Schrift Fredoka, App-Icon
 
 - [chess.js](https://github.com/jhlywa/chess.js) – BSD-2-Clause
 - [three.js](https://threejs.org) – MIT
+- [Stockfish](https://stockfishchess.org) / [stockfish.js](https://github.com/nmrugg/stockfish.js) – GPLv3 (Lizenztext: `js/lib/stockfish/COPYING.txt`). Wer die App weitergibt, muss den Quellcode von Stockfish verfügbar machen – das ist über die verlinkten Projekte erfüllt.
 - Figuren: Cburnett (Wikimedia Commons) – CC BY-SA 3.0
 - Schrift Fredoka – SIL Open Font License

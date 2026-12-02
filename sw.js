@@ -1,9 +1,10 @@
 // ChessQueen – Service Worker: Offline-Nutzung
 // Strategie: zuerst Netzwerk (damit Updates sofort ankommen), ohne Netz aus dem Cache.
-const CACHE = 'chessqueen-v5';
+const CACHE = 'chessqueen-v6';
 const FILES = [
   './', 'index.html', 'manifest.json', 'css/style.css',
   'js/pieces.js', 'js/lib/chess.js', 'js/i18n.js', 'js/engine.js', 'js/ai.js', 'js/engine-worker.js', 'js/sound.js',
+  'js/levels.js', 'js/stockfish.js', 'js/lib/stockfish/stockfish-19-lite-single.js', 'js/lib/stockfish/stockfish-19-lite-single.wasm',
   'js/storage.js', 'js/openings.js', 'js/lib/three.min.js', 'js/board3d.js', 'js/board.js', 'js/game.js', 'js/app.js',
   'assets/icons/icon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/maskable-512.png',
   'assets/icons/apple-touch-icon.png',

@@ -40,7 +40,7 @@
     gameInfo(info) {
       $('hintCount').textContent = info.hintsLeft;
       $('btnHint').classList.toggle('disabled', info.hintsLeft <= 0);
-      $('gDiff').textContent = t('d' + info.diff);
+      $('gDiff').textContent = t('d' + info.diff) + ' · ~' + LEVELS[info.diff].elo;
       $('gColor').textContent = info.color === 'w' ? '♔ ' + t('white') : '♚ ' + t('black');
       const o = $('gOpening');
       o.textContent = info.opening ? '📖 ' + info.opening.name[Store.settings.lang] : '';
@@ -240,13 +240,13 @@
     ctx.clearRect(0, 0, w, h);
     const g = Store.games;
     if (!g.length) { ctx.fillStyle = css('--muted'); ctx.fillText(t('noGames'), 10, h / 2); return; }
-    const cols = [1, 2, 3, 4].map(d => ({
+    const cols = [1, 2, 3, 4, 5, 6].map(d => ({
       d, win: g.filter(x => x.diff === d && x.result === 'win').length,
       draw: g.filter(x => x.diff === d && x.result === 'draw').length,
       loss: g.filter(x => x.diff === d && x.result === 'loss').length
     }));
     const max = Math.max(1, ...cols.map(c => c.win + c.draw + c.loss));
-    const bw = (w - 20) / 4, B = 22, H = h - B - 8;
+    const bw = (w - 20) / 6, B = 22, H = h - B - 8;
     const colors = { win: css('--primary'), draw: css('--accent'), loss: '#B91C1C' };
     cols.forEach((c, i) => {
       let yy = h - B;
@@ -258,6 +258,7 @@
       });
       ctx.fillStyle = css('--text');
       ctx.textAlign = 'center';
+      ctx.font = '11px system-ui, sans-serif';
       ctx.fillText(t('d' + c.d), 10 + i * bw + bw / 2, h - 6);
       ctx.textAlign = 'left';
     });
@@ -450,6 +451,9 @@
     });
   }));
   window.addEventListener('appinstalled', () => UI.toast(t('installed')));
+
+  // Stockfish im Hintergrund vorladen (falls möglich)
+  if (window.SF) SF.start().catch(() => {});
 
   // Offline-Fähigkeit über Service Worker (nur bei http/https möglich)
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
