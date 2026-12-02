@@ -26,6 +26,16 @@ Mobile Web-App (PWA) für Android im Hochformat. Hauptsprache Deutsch, zusätzli
 - Sterne & Konfetti bei Sieg
 - Alles lokal gespeichert (LocalStorage), läuft komplett offline
 
+## 100 % lokal
+
+ChessQueen braucht **kein Internet** und sendet keine Daten:
+- Alle Dateien (Schach-Engine Stockfish, 3D-Grafik, Schrift, Figuren) sind in der App enthalten.
+- Statistiken, Einstellungen und laufende Partien liegen nur im Gerät (LocalStorage).
+- Es gibt keine Werbung, kein Tracking und keine Anmeldung.
+
+Die **APK** enthält alles und läuft vom ersten Start an ohne Netz.
+Die **Web-App** braucht das Internet nur einmal zum Installieren, danach läuft sie offline.
+
 ## Installieren auf dem Android-Handy
 
 ### Variante 1 – als Web-App (empfohlen, am einfachsten)

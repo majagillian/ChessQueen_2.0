@@ -456,7 +456,9 @@
   if (window.SF) SF.start().catch(() => {});
 
   // Offline-Fähigkeit über Service Worker (nur bei http/https möglich)
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  // In der Android-App (Capacitor) liegen alle Dateien bereits im Gerät – dort kein Service Worker nötig
+  const nativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (!nativeApp && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 })();
