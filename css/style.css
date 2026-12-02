@@ -186,32 +186,9 @@ h3 { margin: 4px 0 10px; font-size: 20px; }
 .pc1.w { background: #fff; color: #14532D; border: 2px solid #14532D; }
 .pc1.b { background: #14532D; color: #fff; border: 2px solid #fff; }
 
-/* ---------- Ansicht 3D: geneigtes Holzbrett mit dickem Rahmen, stehende Figuren (wie Vorlage 3D) ---------- */
-.view-3d { perspective: 1100px; padding: 6px 0 26px; }
-.view-3d .frame3d { transform: rotateX(26deg); transform-origin: 50% 75%; transform-style: preserve-3d; }
-.view-3d .frame {
-  grid-template-columns: 26px 1fr 26px; grid-template-rows: 34px auto 28px; padding: 4px; border-radius: 10px;
-  background: linear-gradient(165deg, rgba(255,255,255,.14), rgba(0,0,0,.28)), var(--frame3d, var(--frame));
-  box-shadow: 0 12px 0 rgba(0,0,0,.55), 0 12px 0 var(--frame3d, var(--frame)), 0 30px 36px rgba(0,0,0,.45);
-  transform-style: preserve-3d;
-}
-.view-3d .ct span { align-items: flex-start; padding-top: 3px; }
-.view-3d .cf span, .view-3d .cr span { color: #F2DFC0; font: 500 15px Georgia, 'Times New Roman', serif; }
-.view-3d .board { transform-style: preserve-3d; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
-.view-3d .sq { transform-style: preserve-3d; }
-/* Holzmaserung als Überlagerung */
-.view-3d .sq.light { background-color: var(--light); }
-.view-3d .sq.dark { background-color: var(--dark); }
-.view-3d .sq.light, .view-3d .sq.dark {
-  background-image: repeating-linear-gradient(95deg, rgba(0,0,0,.06) 0 2px, transparent 2px 6px, rgba(255,255,255,.05) 6px 8px);
-}
-.view-3d .pc {
-  width: 116%; height: 116%; transform-origin: 50% 90%;
-  transform: translateY(-20%) rotateX(-26deg);
-  filter: drop-shadow(2px 6px 3px rgba(0,0,0,.5));
-}
-/* helle Figuren cremefarben wie Holzfiguren */
-.view-3d .pc.w { filter: brightness(.9) sepia(.7) saturate(1.6) drop-shadow(2px 6px 3px rgba(0,0,0,.5)); }
+/* ---------- Ansicht 3D: three.js-Canvas (siehe js/board3d.js) ---------- */
+.board3d { display: none; width: 100%; }
+.board3d canvas { display: block; width: 100%; }
 
 /* ---------- Game Over ---------- */
 .result-card { text-align: center; background: linear-gradient(160deg, #fff, #ECFCCB); }

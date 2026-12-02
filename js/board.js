@@ -5,7 +5,7 @@ window.Board = (function () {
   // Buchstaben für die 1D-Ansicht (deutsche Kürzel)
   const LETTERS = { de: { k: 'K', q: 'D', r: 'T', b: 'L', n: 'S', p: 'B' }, en: { k: 'K', q: 'Q', r: 'R', b: 'B', n: 'N', p: 'P' } };
 
-  let el, onTap;
+  let el, onTap, init3d = false, no3d = false;
 
   function init(container, tapHandler) {
     el = container;
@@ -24,6 +24,19 @@ window.Board = (function () {
     const { game, flipped, marks = {}, legal = [], view, theme } = opts;
     const wrap = el.parentElement.parentElement;
     wrap.className = 'board-wrap view-' + view + ' theme-' + theme;
+    const box3d = document.getElementById('board3d');
+    // 3D-Ansicht: echte 3D-Grafik (three.js); Rückfall auf 2D, falls WebGL fehlt
+    if (view === '3d' && !no3d) {
+      try {
+        if (!init3d) { Board3D.init(box3d, onTap); init3d = true; }
+        el.parentElement.style.display = 'none';
+        box3d.style.display = 'block';
+        Board3D.render(opts);
+        return;
+      } catch (e) { no3d = true; }
+    }
+    el.parentElement.style.display = '';
+    box3d.style.display = 'none';
     const board = game.board();
     const lang = Store.settings.lang;
     let html = '';

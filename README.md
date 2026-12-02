@@ -7,7 +7,7 @@ Mobile Web-App (PWA) für Android im Hochformat. Hauptsprache Deutsch, zusätzli
 
 - 4 Schwierigkeitsstufen (Anfänger, Leicht, Mittel, Schwer)
 - Farbe wählen: Weiß, Schwarz oder Zufall
-- Ansichten **1D** (flach, Buchstaben), **2D** (klassisch, Koordinaten am Rahmen) und **3D** (geneigtes Holzbrett mit Rahmen, stehende Figuren)
+- Ansichten **1D** (flach, Buchstaben), **2D** (klassisch, Koordinaten am Rahmen) und **3D** (echte 3D-Grafik mit three.js: gedrechselte Holzfiguren, Licht & Schatten, **animierte Züge**)
 - 7 Schachbretter (Klassisch, Wald, Holz, Marmor, Ozean, Nacht, Turnier)
 - **5 Hinweise pro Spiel** – grün leuchtend markiert
 - **Beliebig viele Züge zurücknehmen**
@@ -78,12 +78,14 @@ css/style.css       Design (Farbpalette „Wald“), Brett-Themes, 1D/2D/3D-Ansi
 js/app.js           Navigation, Seitenmenü, Einstellungen, Statistik-Diagramme, Konfetti
 js/game.js          Spiellogik: Züge, Hinweise, Zurücknehmen, KI-Verzögerung, Eröffnungstrainer, Analyse
 js/engine.js        Schach-KI (Alpha-Beta-Suche + Bewertung), Schwierigkeitsstufen
-js/board.js         Zeichnet das Brett und die farbigen Markierungen
+js/board.js         Zeichnet das Brett (1D/2D) und die farbigen Markierungen
+js/board3d.js       3D-Ansicht: Figuren-Modelle, Kamera, Tippen per Raycasting, Zug-Animation
 js/openings.js      Eröffnungsdaten
 js/storage.js       LocalStorage: Einstellungen, Profil, Elo, Punkte, laufende Partie
 js/i18n.js          Texte Deutsch / Englisch
 js/pieces.js        Figuren-Grafiken (SVG)
 js/lib/chess.js     Schachregeln (Bibliothek chess.js)
+js/lib/three.min.js 3D-Grafik (Bibliothek three.js)
 sw.js, manifest.json  Offline-Modus / PWA
 assets/             Schrift Fredoka, App-Icon
 ```
@@ -101,5 +103,6 @@ assets/             Schrift Fredoka, App-Icon
 ## Lizenzen
 
 - [chess.js](https://github.com/jhlywa/chess.js) – BSD-2-Clause
+- [three.js](https://threejs.org) – MIT
 - Figuren: Cburnett (Wikimedia Commons) – CC BY-SA 3.0
 - Schrift Fredoka – SIL Open Font License
