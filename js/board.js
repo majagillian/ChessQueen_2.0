@@ -22,7 +22,7 @@ window.Board = (function () {
    */
   function render(opts) {
     const { game, flipped, marks = {}, legal = [], view, theme } = opts;
-    const wrap = el.parentElement;
+    const wrap = el.parentElement.parentElement;
     wrap.className = 'board-wrap view-' + view + ' theme-' + theme;
     const board = game.board();
     const lang = Store.settings.lang;
@@ -36,21 +36,27 @@ window.Board = (function () {
         const cls = ['sq', light ? 'light' : 'dark'].concat(marks[sq] || []);
         if (legal.includes(sq)) cls.push(board[r][c] ? 'legal-cap' : 'legal');
         let inner = '';
-        // Koordinaten am Rand
-        if (j === 0) inner += '<span class="coord rank">' + (8 - r) + '</span>';
-        if (i === 7) inner += '<span class="coord file">' + FILES[c] + '</span>';
         const p = board[r][c];
         if (p) {
           if (view === '1d') {
             inner += '<span class="pc1 ' + p.color + '">' + (LETTERS[lang][p.type] || '●') + '</span>';
           } else {
-            inner += '<svg class="pc" viewBox="0 0 40 40"><use href="#' + p.color + p.type + '"/></svg>';
+            inner += '<svg class="pc ' + p.color + '" viewBox="0 0 40 40"><use href="#' + p.color + p.type + '"/></svg>';
           }
         }
         html += '<div class="' + cls.join(' ') + '" data-sq="' + sq + '">' + inner + '</div>';
       }
     }
-    el.innerHTML = html;
+    // Koordinaten außen am Rahmen (oben/unten Buchstaben, links/rechts Zahlen)
+    const files = [...Array(8)].map((_, k) => FILES[flipped ? 7 - k : k]);
+    const ranks = [...Array(8)].map((_, k) => flipped ? k + 1 : 8 - k);
+    const row = arr => arr.map(x => '<span>' + x + '</span>').join('');
+    el.innerHTML =
+      '<div class="cf ct">' + row(files) + '</div>' +
+      '<div class="cr cl">' + row(ranks) + '</div>' +
+      '<div class="board">' + html + '</div>' +
+      '<div class="cr crr">' + row(ranks) + '</div>' +
+      '<div class="cf cb">' + row(files) + '</div>';
   }
 
   return { init, render };

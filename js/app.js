@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const THEMES = ['forest', 'wood', 'marble', 'ocean', 'night', 'tournament'];
+  const THEMES = ['classic', 'forest', 'wood', 'marble', 'ocean', 'night', 'tournament'];
   window.App = {};
   let lastStart = null; // letzte Spiel-Optionen für "Nochmal spielen"
 

@@ -7,8 +7,8 @@ Mobile Web-App (PWA) für Android im Hochformat. Hauptsprache Deutsch, zusätzli
 
 - 4 Schwierigkeitsstufen (Anfänger, Leicht, Mittel, Schwer)
 - Farbe wählen: Weiß, Schwarz oder Zufall
-- Ansichten **1D** (flach, Buchstaben), **2D** (klassisch) und **3D** (geneigt, stehende Figuren)
-- 6 Schachbretter (Wald, Holz, Marmor, Ozean, Nacht, Turnier)
+- Ansichten **1D** (flach, Buchstaben), **2D** (klassisch, Koordinaten am Rahmen) und **3D** (geneigtes Holzbrett mit Rahmen, stehende Figuren)
+- 7 Schachbretter (Klassisch, Wald, Holz, Marmor, Ozean, Nacht, Turnier)
 - **5 Hinweise pro Spiel** – grün leuchtend markiert
 - **Beliebig viele Züge zurücknehmen**
 - Gegenzug mit Verzögerung, **5 Sekunden gold markiert**

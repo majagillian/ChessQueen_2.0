@@ -23,9 +23,9 @@ window.I18N = {
     name: 'Name', games: 'Partien', wins: 'Siege', losses: 'Niederlagen', draws: 'Remis',
     eloHistory: 'Elo-Verlauf', results: 'Ergebnisse', byDifficulty: 'Ergebnisse je Stufe (grün = Sieg, gold = Remis, rot = Niederlage)', noGames: 'Noch keine Partien gespielt.',
     language: 'Sprache', boardTheme: 'Schachbrett', moveFeedback: 'Zugbewertung nach jedem Zug anzeigen',
-    viewHelp: '1D = flach & schlicht, 2D = klassisch von oben, 3D = räumlich',
+    viewHelp: '1D = flach & schlicht, 2D = klassisch von oben, 3D = Holzbrett räumlich',
     resetData: 'Alle Daten löschen', confirmReset: 'Wirklich alle Statistiken löschen?',
-    t_forest: 'Wald', t_wood: 'Holz', t_marble: 'Marmor', t_ocean: 'Ozean', t_night: 'Nacht', t_tournament: 'Turnier',
+    t_classic: 'Klassisch', t_forest: 'Wald', t_wood: 'Holz', t_marble: 'Marmor', t_ocean: 'Ozean', t_night: 'Nacht', t_tournament: 'Turnier',
     pointsEarned: 'Punkte erhalten', hintsLeft: 'Hinweise', saved: 'Gespeichert'
   },
   en: {
@@ -51,9 +51,9 @@ window.I18N = {
     name: 'Name', games: 'Games', wins: 'Wins', losses: 'Losses', draws: 'Draws',
     eloHistory: 'Elo history', results: 'Results', byDifficulty: 'Results per level (green = win, gold = draw, red = loss)', noGames: 'No games played yet.',
     language: 'Language', boardTheme: 'Board', moveFeedback: 'Show move rating after each move',
-    viewHelp: '1D = flat & simple, 2D = classic top view, 3D = spatial',
+    viewHelp: '1D = flat & simple, 2D = classic top view, 3D = spatial wooden board',
     resetData: 'Delete all data', confirmReset: 'Really delete all statistics?',
-    t_forest: 'Forest', t_wood: 'Wood', t_marble: 'Marble', t_ocean: 'Ocean', t_night: 'Night', t_tournament: 'Tournament',
+    t_classic: 'Classic', t_forest: 'Forest', t_wood: 'Wood', t_marble: 'Marble', t_ocean: 'Ocean', t_night: 'Night', t_tournament: 'Tournament',
     pointsEarned: 'points earned', hintsLeft: 'Hints', saved: 'Saved'
   }
 };

@@ -119,21 +119,25 @@ h3 { margin: 4px 0 10px; font-size: 20px; }
 .act.disabled { opacity: .45; }
 .badge { position: absolute; top: 4px; right: 8px; background: var(--accent); color: #fff; font-style: normal; font-size: 12px; border-radius: 99px; padding: 0 6px; }
 
-/* ---------- Schachbrett ---------- */
-.board-stage { padding: 4px 8px; }
-.board-wrap { --light: #ECFCCB; --dark: #4D9A5B; width: 100%; max-width: 504px; margin: 0 auto; }
+/* ---------- Schachbrett mit Rahmen + Koordinaten außen (wie Vorlage 2D) ---------- */
+.board-stage { padding: 4px 6px; }
+.board-wrap { --light: #FCEFCF; --dark: #A26E4E; --frame: #1F1F1F; --label: #F5F5F5; width: 100%; max-width: 504px; margin: 0 auto; }
+.frame {
+  display: grid; grid-template-columns: 22px 1fr 22px; grid-template-rows: 22px auto 22px;
+  background: var(--frame); border-radius: 6px; padding: 2px;
+}
+.ct { grid-column: 2; grid-row: 1; } .cb { grid-column: 2; grid-row: 3; }
+.cl { grid-column: 1; grid-row: 2; } .crr { grid-column: 3; grid-row: 2; }
+.cf { display: grid; grid-template-columns: repeat(8, 1fr); }
+.cr { display: grid; grid-template-rows: repeat(8, 1fr); }
+.cf span, .cr span { display: flex; align-items: center; justify-content: center; color: var(--label); font: 600 14px 'Fredoka', sans-serif; }
 .board {
+  grid-column: 2; grid-row: 2;
   display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 1; width: 100%;
-  border-radius: 8px; overflow: hidden; border: 4px solid var(--frame, #14532D);
 }
 .sq { position: relative; display: flex; align-items: center; justify-content: center; }
 .sq.light { background: var(--light); }
 .sq.dark { background: var(--dark); }
-.coord { position: absolute; font-size: 10px; font-weight: 700; opacity: .75; pointer-events: none; }
-.coord.rank { top: 2px; left: 3px; }
-.coord.file { bottom: 1px; right: 3px; }
-.sq.light .coord { color: var(--dark); }
-.sq.dark .coord { color: var(--light); }
 .pc { width: 88%; height: 88%; pointer-events: none; position: relative; z-index: 2; }
 
 /* Markierungen */
@@ -152,10 +156,11 @@ h3 { margin: 4px 0 10px; font-size: 20px; }
 .sq.check { background: radial-gradient(circle, #EF4444 0%, #F87171 45%, transparent 75%), var(--dark) !important; }
 
 /* ---------- Brett-Themes (Farbe & Stil) ---------- */
+.theme-classic { --light: #FCEFCF; --dark: #A26E4E; --frame: #1F1F1F; --frame3d: #5C2E14; }
 .theme-forest { --light: #ECFCCB; --dark: #4D9A5B; --frame: #14532D; }
-.theme-wood { --light: #F0D9B5; --dark: #B58863; --frame: #6B4226; }
-.theme-wood .sq.dark { background: repeating-linear-gradient(100deg, #B58863 0 6px, #A97B55 6px 9px); }
-.theme-wood .sq.light { background: repeating-linear-gradient(100deg, #F0D9B5 0 6px, #E8CFA6 6px 9px); }
+.theme-wood { --light: #E9C48F; --dark: #7A3E1D; --frame: #5C2E14; }
+.theme-wood .sq.dark { background: repeating-linear-gradient(95deg, #7A3E1D 0 5px, #6E3618 5px 8px, #84462A 8px 11px); }
+.theme-wood .sq.light { background: repeating-linear-gradient(95deg, #E9C48F 0 5px, #DFB880 5px 8px, #EDCB9A 8px 11px); }
 .theme-marble { --light: #F4F4F5; --dark: #A1A1AA; --frame: #52525B; }
 .theme-marble .sq.light { background: radial-gradient(circle at 30% 20%, #fff, #E4E4E7); }
 .theme-marble .sq.dark { background: radial-gradient(circle at 70% 70%, #A1A1AA, #71717A); }
@@ -172,9 +177,7 @@ h3 { margin: 4px 0 10px; font-size: 20px; }
 .theme-btn .dark { background: var(--dark); }
 
 /* ---------- Ansicht 1D: flach & schlicht, Buchstaben statt Figuren ---------- */
-.view-1d .board { border-radius: 0; border-width: 2px; }
-.view-1d .sq.dark { background: var(--dark); }
-.view-1d .sq.light { background: var(--light); }
+.view-1d .frame { border-radius: 0; }
 .pc1 {
   position: relative; z-index: 2; width: 74%; height: 74%; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
@@ -183,19 +186,32 @@ h3 { margin: 4px 0 10px; font-size: 20px; }
 .pc1.w { background: #fff; color: #14532D; border: 2px solid #14532D; }
 .pc1.b { background: #14532D; color: #fff; border: 2px solid #fff; }
 
-/* ---------- Ansicht 3D: geneigtes Brett, stehende Figuren ---------- */
-.view-3d { perspective: 900px; padding: 4px 0 20px; }
-.view-3d .board {
-  transform: rotateX(34deg) scale(.94); transform-origin: 50% 60%; transform-style: preserve-3d;
-  overflow: visible; border-radius: 4px; border-width: 6px;
-  box-shadow: 0 10px 0 var(--frame), 0 24px 30px rgba(0,0,0,.35);
+/* ---------- Ansicht 3D: geneigtes Holzbrett mit dickem Rahmen, stehende Figuren (wie Vorlage 3D) ---------- */
+.view-3d { perspective: 1100px; padding: 6px 0 26px; }
+.view-3d .frame3d { transform: rotateX(26deg); transform-origin: 50% 75%; transform-style: preserve-3d; }
+.view-3d .frame {
+  grid-template-columns: 26px 1fr 26px; grid-template-rows: 34px auto 28px; padding: 4px; border-radius: 10px;
+  background: linear-gradient(165deg, rgba(255,255,255,.14), rgba(0,0,0,.28)), var(--frame3d, var(--frame));
+  box-shadow: 0 12px 0 rgba(0,0,0,.55), 0 12px 0 var(--frame3d, var(--frame)), 0 30px 36px rgba(0,0,0,.45);
+  transform-style: preserve-3d;
 }
+.view-3d .ct span { align-items: flex-start; padding-top: 3px; }
+.view-3d .cf span, .view-3d .cr span { color: #F2DFC0; font: 500 15px Georgia, 'Times New Roman', serif; }
+.view-3d .board { transform-style: preserve-3d; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
 .view-3d .sq { transform-style: preserve-3d; }
-.view-3d .pc {
-  width: 118%; height: 118%; transform-origin: 50% 90%;
-  transform: translateY(-22%) rotateX(-34deg);
-  filter: drop-shadow(0 4px 2px rgba(0,0,0,.45));
+/* Holzmaserung als Überlagerung */
+.view-3d .sq.light { background-color: var(--light); }
+.view-3d .sq.dark { background-color: var(--dark); }
+.view-3d .sq.light, .view-3d .sq.dark {
+  background-image: repeating-linear-gradient(95deg, rgba(0,0,0,.06) 0 2px, transparent 2px 6px, rgba(255,255,255,.05) 6px 8px);
 }
+.view-3d .pc {
+  width: 116%; height: 116%; transform-origin: 50% 90%;
+  transform: translateY(-20%) rotateX(-26deg);
+  filter: drop-shadow(2px 6px 3px rgba(0,0,0,.5));
+}
+/* helle Figuren cremefarben wie Holzfiguren */
+.view-3d .pc.w { filter: brightness(.9) sepia(.7) saturate(1.6) drop-shadow(2px 6px 3px rgba(0,0,0,.5)); }
 
 /* ---------- Game Over ---------- */
 .result-card { text-align: center; background: linear-gradient(160deg, #fff, #ECFCCB); }
