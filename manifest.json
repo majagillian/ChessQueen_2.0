@@ -1,0 +1,12 @@
+{
+  "name": "ChessQueen",
+  "short_name": "ChessQueen",
+  "description": "Schach gegen den Computer – ohne Werbung",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7FEE7",
+  "theme_color": "#15803D",
+  "lang": "de",
+  "icons": [{ "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

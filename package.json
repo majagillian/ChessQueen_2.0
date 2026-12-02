@@ -1,0 +1,9 @@
+{
+  "name": "chessqueen",
+  "version": "0.1.0",
+  "description": "ChessQueen – Schach gegen den Computer, ohne Werbung",
+  "scripts": {
+    "start": "npx --yes http-server -c-1 -p 8080 ."
+  },
+  "license": "MIT"
+}

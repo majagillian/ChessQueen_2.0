@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#15803D">
+  <title>ChessQueen</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Kopfzeile mit Hamburger-Menü -->
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" aria-label="Menü">☰</button>
+    <h1 class="brand">♛ ChessQueen</h1>
+    <span class="topbar-right" id="topElo"></span>
+  </header>
+
+  <!-- Seitenmenü -->
+  <div class="drawer-bg" id="drawerBg"></div>
+  <nav class="drawer" id="drawer">
+    <div class="drawer-head">♛ ChessQueen</div>
+    <button data-nav="home"><span>🏠</span><b data-i18n="home"></b></button>
+    <button data-nav="newgame"><span>♟</span><b data-i18n="newGame"></b></button>
+    <button data-nav="openings"><span>📖</span><b data-i18n="openings"></b></button>
+    <button data-nav="profile"><span>👤</span><b data-i18n="profile"></b></button>
+    <button data-nav="settings"><span>⚙️</span><b data-i18n="settings"></b></button>
+  </nav>
+
+  <main>
+    <!-- Startseite / Dashboard -->
+    <section class="screen" id="scr-home">
+      <div class="card hero">
+        <div>
+          <div class="muted"><span data-i18n="hello"></span>, <span id="homeName"></span>!</div>
+          <h2 data-i18n="ready"></h2>
+        </div>
+        <div class="stats-row">
+          <div><small data-i18n="elo"></small><strong id="homeElo"></strong></div>
+          <div><small data-i18n="level"></small><strong id="homeLevel"></strong></div>
+          <div><small data-i18n="points"></small><strong id="homePoints"></strong></div>
+        </div>
+        <div class="progress"><div id="homeProgress"></div></div>
+      </div>
+
+      <div class="card">
+        <label class="lbl" data-i18n="difficulty"></label>
+        <div class="seg" id="segDiff">
+          <button data-v="1" data-i18n="d1"></button><button data-v="2" data-i18n="d2"></button>
+          <button data-v="3" data-i18n="d3"></button><button data-v="4" data-i18n="d4"></button>
+        </div>
+        <label class="lbl" data-i18n="color"></label>
+        <div class="seg" id="segColor">
+          <button data-v="w">♔ <span data-i18n="white"></span></button>
+          <button data-v="b">♚ <span data-i18n="black"></span></button>
+          <button data-v="random">🎲 <span data-i18n="random"></span></button>
+        </div>
+        <label class="lbl" data-i18n="view"></label>
+        <div class="seg" id="segViewHome">
+          <button data-v="1d">1D</button><button data-v="2d">2D</button><button data-v="3d">3D</button>
+        </div>
+      </div>
+
+      <!-- Hauptaktionen unten in der Daumenzone -->
+      <div class="bottom-actions">
+        <button class="btn secondary" id="btnContinue" data-i18n="continueGame"></button>
+        <button class="btn ghost" data-nav="openings">📖 <span data-i18n="openings"></span></button>
+        <button class="btn primary big" id="btnStart" data-i18n="startGame"></button>
+      </div>
+    </section>
+
+    <!-- Spielbildschirm -->
+    <section class="screen" id="scr-game">
+      <div class="player-bar">
+        <span class="avatar">🤖</span><b data-i18n="computer"></b><span class="pill" id="gDiff"></span>
+      </div>
+      <div class="board-stage">
+        <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div>
+      </div>
+      <div class="player-bar">
+        <span class="avatar">🙂</span><b data-i18n="you"></b><span class="pill" id="gColor"></span>
+        <span class="pill opening-pill" id="gOpening"></span>
+      </div>
+      <div class="status" id="status"></div>
+      <div class="game-actions">
+        <button class="act" id="btnHint"><span>💡</span><b data-i18n="hint"></b><i class="badge" id="hintCount">5</i></button>
+        <button class="act" id="btnUndo"><span>↩️</span><b data-i18n="undo"></b></button>
+        <button class="act" id="btnView"><span>🧊</span><b id="viewLbl">2D</b></button>
+        <button class="act" id="btnResign"><span>🏳️</span><b data-i18n="resign"></b></button>
+      </div>
+    </section>
+
+    <!-- Game Over / Ergebnis -->
+    <section class="screen" id="scr-over">
+      <div class="card result-card">
+        <div class="stars" id="oStars"></div>
+        <h2 id="oTitle"></h2>
+        <div class="muted" id="oReason"></div>
+        <div class="stats-row">
+          <div><small data-i18n="accuracy"></small><strong id="oAcc"></strong></div>
+          <div><small>Elo</small><strong id="oElo"></strong></div>
+          <div><small data-i18n="points"></small><strong id="oPts"></strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="analysis"></h3>
+        <div class="cls-summary" id="oSummary"></div>
+        <ol class="analysis" id="oList"></ol>
+      </div>
+      <div class="bottom-actions">
+        <button class="btn ghost" data-nav="home" data-i18n="toHome"></button>
+        <button class="btn primary big" id="btnAgain" data-i18n="playAgain"></button>
+      </div>
+    </section>
+
+    <!-- Eröffnungen lernen -->
+    <section class="screen" id="scr-openings">
+      <p class="muted pad" data-i18n="chooseOpening"></p>
+      <h3 class="pad" data-i18n="asWhite"></h3>
+      <div class="list" id="openW"></div>
+      <h3 class="pad" data-i18n="asBlack"></h3>
+      <div class="list" id="openB"></div>
+    </section>
+
+    <!-- Profil mit Statistik -->
+    <section class="screen" id="scr-profile">
+      <div class="card">
+        <label class="lbl" data-i18n="name"></label>
+        <input class="input" id="pName" maxlength="20">
+        <div class="stats-row">
+          <div><small data-i18n="elo"></small><strong id="pElo"></strong></div>
+          <div><small data-i18n="level"></small><strong id="pLevel"></strong></div>
+          <div><small data-i18n="points"></small><strong id="pPoints"></strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stats-row four">
+          <div><small data-i18n="games"></small><strong id="pGames"></strong></div>
+          <div><small data-i18n="wins"></small><strong id="pWins"></strong></div>
+          <div><small data-i18n="draws"></small><strong id="pDraws"></strong></div>
+          <div><small data-i18n="losses"></small><strong id="pLosses"></strong></div>
+        </div>
+      </div>
+      <div class="card"><h3 data-i18n="eloHistory"></h3><canvas id="chartElo" height="180"></canvas></div>
+      <div class="card"><h3 data-i18n="byDifficulty"></h3><canvas id="chartDiff" height="160"></canvas></div>
+    </section>
+
+    <!-- Einstellungen -->
+    <section class="screen" id="scr-settings">
+      <div class="card">
+        <label class="lbl" data-i18n="language"></label>
+        <div class="seg" id="segLang"><button data-v="de">Deutsch</button><button data-v="en">English</button></div>
+        <label class="lbl" data-i18n="view"></label>
+        <div class="seg" id="segView"><button data-v="1d">1D</button><button data-v="2d">2D</button><button data-v="3d">3D</button></div>
+        <p class="muted small" data-i18n="viewHelp"></p>
+        <label class="lbl" data-i18n="difficulty"></label>
+        <div class="seg" id="segDiff2">
+          <button data-v="1" data-i18n="d1"></button><button data-v="2" data-i18n="d2"></button>
+          <button data-v="3" data-i18n="d3"></button><button data-v="4" data-i18n="d4"></button>
+        </div>
+        <label class="lbl" data-i18n="color"></label>
+        <div class="seg" id="segColor2">
+          <button data-v="w" data-i18n="white"></button><button data-v="b" data-i18n="black"></button>
+          <button data-v="random" data-i18n="random"></button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="chkFeedback"><span data-i18n="moveFeedback"></span></label>
+      </div>
+      <div class="card">
+        <label class="lbl" data-i18n="boardTheme"></label>
+        <div class="themes" id="themes"></div>
+      </div>
+      <button class="btn danger pad-btn" id="btnReset" data-i18n="resetData"></button>
+    </section>
+  </main>
+
+  <!-- Toast, Popup, Konfetti -->
+  <div class="toast" id="toast"></div>
+  <div class="modal-bg" id="modal"><div class="modal"><p id="modalText"></p><div class="modal-btns" id="modalBtns"></div></div></div>
+  <canvas id="confetti"></canvas>
+
+  <script src="js/pieces.js"></script>
+  <script src="js/lib/chess.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/openings.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

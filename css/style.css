@@ -1,0 +1,238 @@
+/* ChessQueen – Design "Wald": modern & clean, mobil im Hochformat */
+@font-face { font-family: 'Fredoka'; src: url('../assets/fonts/fredoka-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../assets/fonts/fredoka-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+:root {
+  --primary: #15803D;
+  --secondary: #A3E635;
+  --accent: #CA8A04;
+  --bg: #F7FEE7;
+  --text: #14532D;
+  --card: #FFFFFF;
+  --muted: #4D7C5A;
+  --line: #D9F0C2;
+  --danger: #B91C1C;
+  --radius: 16px;
+  --shadow: 0 2px 10px rgba(20, 83, 45, .10);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 17px; line-height: 1.4;
+  max-width: 520px; margin: 0 auto; min-height: 100vh;
+  user-select: none;
+}
+h1, h2, h3, .brand, .btn, .drawer-head { font-family: 'Fredoka', system-ui, sans-serif; }
+h2 { margin: 4px 0 12px; font-size: 26px; }
+h3 { margin: 4px 0 10px; font-size: 20px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; margin: 6px 0 0; }
+.pad { padding: 0 16px; }
+
+/* ---------- Kopfzeile & Seitenmenü ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; background: var(--primary); color: #fff;
+}
+.brand { margin: 0; font-size: 22px; font-weight: 600; flex: 1; }
+.topbar-right { font-size: 14px; background: rgba(255,255,255,.18); padding: 4px 10px; border-radius: 99px; }
+.icon-btn { width: 48px; height: 48px; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 24px; border-radius: 12px; }
+
+.drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: .2s; z-index: 30; }
+.drawer-bg.show { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; top: 0; bottom: 0; left: 0; width: 78%; max-width: 320px; z-index: 31;
+  background: var(--card); transform: translateX(-105%); transition: transform .25s ease;
+  display: flex; flex-direction: column; padding-bottom: 20px; box-shadow: var(--shadow);
+}
+.drawer.open { transform: none; }
+.drawer-head { background: var(--primary); color: #fff; font-size: 24px; padding: 24px 20px; font-weight: 600; }
+/* Menüpunkte unten = Daumenzone */
+.drawer button {
+  display: flex; align-items: center; gap: 14px; padding: 16px 20px; border: 0; background: none;
+  font-size: 18px; color: var(--text); text-align: left; border-bottom: 1px solid var(--line);
+}
+.drawer button:first-of-type { margin-top: auto; }
+.drawer button span { font-size: 22px; width: 28px; text-align: center; }
+
+/* ---------- Screens & Karten ---------- */
+.screen { display: none; padding: 12px 0 24px; }
+.screen.active { display: block; }
+.card { background: var(--card); margin: 0 12px 12px; padding: 16px; border-radius: var(--radius); box-shadow: var(--shadow); }
+.hero { background: linear-gradient(135deg, #fff, #ECFCCB); }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 8px; }
+.stats-row.four { grid-template-columns: repeat(4, 1fr); }
+.stats-row small { display: block; color: var(--muted); font-size: 13px; }
+.stats-row strong { font-size: 22px; font-family: 'Fredoka', sans-serif; }
+.progress { height: 10px; background: var(--line); border-radius: 99px; margin-top: 12px; overflow: hidden; }
+.progress div { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 99px; transition: width .4s; }
+
+.lbl { display: block; font-weight: 600; margin: 12px 0 6px; }
+.lbl:first-child { margin-top: 0; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button {
+  flex: 1; min-height: 48px; border: 2px solid var(--line); background: #fff; color: var(--text);
+  border-radius: 12px; font-size: 16px; padding: 6px 4px;
+}
+.seg button.on { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+
+.input { width: 100%; min-height: 48px; font-size: 18px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 12px; color: var(--text); }
+.toggle { display: flex; gap: 12px; align-items: center; margin-top: 16px; min-height: 48px; font-size: 16px; }
+.toggle input { width: 28px; height: 28px; accent-color: var(--primary); flex-shrink: 0; }
+
+/* ---------- Buttons ---------- */
+.btn { min-height: 52px; border: 0; border-radius: 14px; font-size: 18px; font-weight: 600; padding: 10px 16px; width: 100%; }
+.btn.primary { background: var(--primary); color: #fff; box-shadow: 0 4px 0 #0F5F2D; }
+.btn.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #0F5F2D; }
+.btn.secondary { background: var(--secondary); color: var(--text); }
+.btn.ghost { background: #fff; color: var(--primary); border: 2px solid var(--line); }
+.btn.danger { background: #fff; color: var(--danger); border: 2px solid #FECACA; }
+.btn.big { min-height: 60px; font-size: 21px; }
+.pad-btn { margin: 0 12px; width: calc(100% - 24px); }
+.bottom-actions { display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 16px; }
+
+/* ---------- Listen (Eröffnungen) ---------- */
+.list { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 16px; }
+.list-item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 0;
+  background: var(--card); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); color: var(--text); font-size: 17px;
+}
+.list-item small { color: var(--muted); font-size: 14px; }
+.list-item .moves { font-family: ui-monospace, monospace; font-size: 13px; color: var(--accent); }
+
+/* ---------- Spielbildschirm ---------- */
+#scr-game { padding-top: 6px; }
+.player-bar { display: flex; align-items: center; gap: 8px; padding: 6px 14px; flex-wrap: wrap; }
+.avatar { font-size: 24px; }
+.pill { background: var(--line); border-radius: 99px; padding: 2px 10px; font-size: 14px; }
+.opening-pill { background: #E0F2FE; color: #075985; }
+.status { text-align: center; font-weight: 600; min-height: 26px; padding: 2px 12px; }
+.game-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px 12px 16px; }
+.act {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-height: 64px; border: 0; border-radius: 14px; background: var(--card); color: var(--text);
+  box-shadow: var(--shadow); font-size: 14px;
+}
+.act span { font-size: 22px; }
+.act.disabled { opacity: .45; }
+.badge { position: absolute; top: 4px; right: 8px; background: var(--accent); color: #fff; font-style: normal; font-size: 12px; border-radius: 99px; padding: 0 6px; }
+
+/* ---------- Schachbrett ---------- */
+.board-stage { padding: 4px 8px; }
+.board-wrap { --light: #ECFCCB; --dark: #4D9A5B; width: 100%; max-width: 504px; margin: 0 auto; }
+.board {
+  display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 1; width: 100%;
+  border-radius: 8px; overflow: hidden; border: 4px solid var(--frame, #14532D);
+}
+.sq { position: relative; display: flex; align-items: center; justify-content: center; }
+.sq.light { background: var(--light); }
+.sq.dark { background: var(--dark); }
+.coord { position: absolute; font-size: 10px; font-weight: 700; opacity: .75; pointer-events: none; }
+.coord.rank { top: 2px; left: 3px; }
+.coord.file { bottom: 1px; right: 3px; }
+.sq.light .coord { color: var(--dark); }
+.sq.dark .coord { color: var(--light); }
+.pc { width: 88%; height: 88%; pointer-events: none; position: relative; z-index: 2; }
+
+/* Markierungen */
+.sq.last::after { content: ''; position: absolute; inset: 0; background: rgba(202, 138, 4, .25); }
+.sq.sel::after { content: ''; position: absolute; inset: 0; background: rgba(21, 128, 61, .45); }
+.sq.legal::before { content: ''; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(20, 83, 45, .45); z-index: 3; }
+.sq.legal-cap::before { content: ''; position: absolute; inset: 4%; border-radius: 50%; border: 5px solid rgba(20, 83, 45, .5); z-index: 3; }
+/* Gegenzug: 5 Sekunden in Akzentfarbe (Gold) */
+.sq.ai-from::after, .sq.ai-to::after { content: ''; position: absolute; inset: 0; background: rgba(202, 138, 4, .6); animation: aiPulse 1s ease-in-out infinite alternate; }
+.sq.ai-from::after { background: rgba(202, 138, 4, .35); }
+@keyframes aiPulse { from { opacity: .6; } to { opacity: 1; } }
+/* Hinweis: leuchtendes Lime-Grün */
+.sq.hint::after { content: ''; position: absolute; inset: 0; background: rgba(163, 230, 53, .75); box-shadow: inset 0 0 0 4px #65A30D; animation: aiPulse .7s ease-in-out infinite alternate; }
+/* Eröffnungstrainer: Blau */
+.sq.book::after { content: ''; position: absolute; inset: 0; background: rgba(56, 189, 248, .55); box-shadow: inset 0 0 0 3px #0284C7; }
+.sq.check { background: radial-gradient(circle, #EF4444 0%, #F87171 45%, transparent 75%), var(--dark) !important; }
+
+/* ---------- Brett-Themes (Farbe & Stil) ---------- */
+.theme-forest { --light: #ECFCCB; --dark: #4D9A5B; --frame: #14532D; }
+.theme-wood { --light: #F0D9B5; --dark: #B58863; --frame: #6B4226; }
+.theme-wood .sq.dark { background: repeating-linear-gradient(100deg, #B58863 0 6px, #A97B55 6px 9px); }
+.theme-wood .sq.light { background: repeating-linear-gradient(100deg, #F0D9B5 0 6px, #E8CFA6 6px 9px); }
+.theme-marble { --light: #F4F4F5; --dark: #A1A1AA; --frame: #52525B; }
+.theme-marble .sq.light { background: radial-gradient(circle at 30% 20%, #fff, #E4E4E7); }
+.theme-marble .sq.dark { background: radial-gradient(circle at 70% 70%, #A1A1AA, #71717A); }
+.theme-ocean { --light: #E0F2FE; --dark: #3B82C4; --frame: #1E3A5F; }
+.theme-night { --light: #9CA3AF; --dark: #374151; --frame: #111827; }
+.theme-tournament { --light: #EEEED2; --dark: #769656; --frame: #4B6334; }
+
+/* Theme-Auswahl in den Einstellungen */
+.themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.theme-btn { border: 3px solid transparent; background: #fff; border-radius: 14px; padding: 8px; color: var(--text); box-shadow: var(--shadow); font-size: 14px; }
+.theme-btn.on { border-color: var(--primary); }
+.theme-btn .mini { display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 1; border-radius: 8px; overflow: hidden; margin-bottom: 6px; border: 3px solid var(--frame); }
+.theme-btn .light { background: var(--light); }
+.theme-btn .dark { background: var(--dark); }
+
+/* ---------- Ansicht 1D: flach & schlicht, Buchstaben statt Figuren ---------- */
+.view-1d .board { border-radius: 0; border-width: 2px; }
+.view-1d .sq.dark { background: var(--dark); }
+.view-1d .sq.light { background: var(--light); }
+.pc1 {
+  position: relative; z-index: 2; width: 74%; height: 74%; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font: 600 clamp(14px, 5vw, 24px) 'Fredoka', sans-serif;
+}
+.pc1.w { background: #fff; color: #14532D; border: 2px solid #14532D; }
+.pc1.b { background: #14532D; color: #fff; border: 2px solid #fff; }
+
+/* ---------- Ansicht 3D: geneigtes Brett, stehende Figuren ---------- */
+.view-3d { perspective: 900px; padding: 4px 0 20px; }
+.view-3d .board {
+  transform: rotateX(34deg) scale(.94); transform-origin: 50% 60%; transform-style: preserve-3d;
+  overflow: visible; border-radius: 4px; border-width: 6px;
+  box-shadow: 0 10px 0 var(--frame), 0 24px 30px rgba(0,0,0,.35);
+}
+.view-3d .sq { transform-style: preserve-3d; }
+.view-3d .pc {
+  width: 118%; height: 118%; transform-origin: 50% 90%;
+  transform: translateY(-22%) rotateX(-34deg);
+  filter: drop-shadow(0 4px 2px rgba(0,0,0,.45));
+}
+
+/* ---------- Game Over ---------- */
+.result-card { text-align: center; background: linear-gradient(160deg, #fff, #ECFCCB); }
+.stars { font-size: 52px; letter-spacing: 6px; color: #D4D4D8; }
+.stars .on { color: var(--accent); text-shadow: 0 2px 0 #92400E; animation: pop .5s ease both; }
+.stars .on:nth-child(2) { animation-delay: .2s; }
+.stars .on:nth-child(3) { animation-delay: .4s; }
+@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.cls-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.chip { border-radius: 99px; padding: 3px 10px; font-size: 14px; font-weight: 600; }
+.analysis { padding: 0; margin: 0; list-style: none; max-height: 340px; overflow: auto; }
+.analysis li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 8px 10px; border-left: 5px solid; margin-bottom: 4px; border-radius: 6px; background: #FAFAF9; }
+.analysis .mv { font-weight: 700; font-family: ui-monospace, monospace; min-width: 80px; }
+.analysis .bt { font-size: 14px; color: var(--muted); width: 100%; }
+/* Farben der Zugbewertungen */
+.best { --c: #15803D; } .good { --c: #65A30D; } .inaccuracy { --c: #CA8A04; } .mistake { --c: #EA580C; } .blunder { --c: #B91C1C; }
+.analysis li { border-color: var(--c); }
+.analysis .cl, .chip { color: var(--c); }
+.chip { background: #fff; border: 2px solid var(--c); }
+
+/* ---------- Toast, Popup, Konfetti ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 110px; transform: translate(-50%, 20px); opacity: 0; transition: .25s;
+  background: var(--text); color: #fff; padding: 12px 20px; border-radius: 99px; font-weight: 600; z-index: 50; pointer-events: none;
+  white-space: nowrap; font-size: 17px;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.best, .toast.good { background: var(--primary); }
+.toast.inaccuracy { background: var(--accent); }
+.toast.mistake { background: #EA580C; }
+.toast.blunder { background: var(--danger); }
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: flex-end; justify-content: center; z-index: 60; padding: 16px; }
+.modal-bg.show { display: flex; }
+.modal { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 480px; animation: up .25s ease; }
+.modal p { font-size: 19px; margin: 0 0 16px; text-align: center; }
+.modal-btns { display: flex; gap: 10px; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70; width: 100%; height: 100%; }
+
+canvas { width: 100%; display: block; }

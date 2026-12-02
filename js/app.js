@@ -1,0 +1,310 @@
+// ChessQueen – App-Steuerung: Navigation, Screens, Einstellungen, Statistik, Konfetti
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const THEMES = ['forest', 'wood', 'marble', 'ocean', 'night', 'tournament'];
+  window.App = {};
+  let lastStart = null; // letzte Spiel-Optionen für "Nochmal spielen"
+
+  /* ---------- UI-Hilfsfunktionen (global für game.js) ---------- */
+  let toastTimer;
+  window.UI = {
+    toast(msg, cls) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.className = 'toast show ' + (cls || '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = 'toast'; }, 1800);
+    },
+    status(msg) { $('status').textContent = msg; },
+    popup(msg, celebrate) {
+      showModal(msg, [{ label: t('ok'), primary: true }]);
+      if (celebrate) confetti(80);
+    },
+    confirm(msg, onYes) {
+      showModal(msg, [{ label: t('no') }, { label: t('yes'), primary: true, fn: onYes }]);
+    },
+    gameInfo(info) {
+      $('hintCount').textContent = info.hintsLeft;
+      $('btnHint').classList.toggle('disabled', info.hintsLeft <= 0);
+      $('gDiff').textContent = t('d' + info.diff);
+      $('gColor').textContent = info.color === 'w' ? '♔ ' + t('white') : '♚ ' + t('black');
+      const o = $('gOpening');
+      o.textContent = info.opening ? '📖 ' + info.opening.name[Store.settings.lang] : '';
+      o.style.display = info.opening ? '' : 'none';
+      $('viewLbl').textContent = Store.settings.view.toUpperCase();
+    }
+  };
+
+  function showModal(msg, buttons) {
+    $('modalText').textContent = msg;
+    const box = $('modalBtns');
+    box.innerHTML = '';
+    buttons.forEach(b => {
+      const btn = document.createElement('button');
+      btn.className = 'btn ' + (b.primary ? 'primary' : 'ghost');
+      btn.textContent = b.label;
+      btn.onclick = () => { $('modal').classList.remove('show'); if (b.fn) b.fn(); };
+      box.appendChild(btn);
+    });
+    $('modal').classList.add('show');
+  }
+
+  /* ---------- Navigation ---------- */
+  let current = 'home';
+  function show(name) {
+    if (current === 'game' && name !== 'game') Game.stop();
+    current = name;
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'scr-' + name));
+    closeDrawer();
+    window.scrollTo(0, 0);
+    if (name === 'home') renderHome();
+    if (name === 'profile') renderProfile();
+    if (name === 'settings') renderSettings();
+    if (name === 'openings') renderOpenings();
+    renderTop();
+  }
+  function openDrawer() { $('drawer').classList.add('open'); $('drawerBg').classList.add('show'); }
+  function closeDrawer() { $('drawer').classList.remove('open'); $('drawerBg').classList.remove('show'); }
+
+  function nav(target) {
+    if (target === 'newgame') return startGame();
+    show(target);
+  }
+
+  function startGame(openingId) {
+    const s = Store.settings;
+    lastStart = { color: s.color, difficulty: s.difficulty, opening: openingId || null };
+    show('game');
+    Game.start(lastStart);
+  }
+
+  function renderTop() {
+    $('topElo').textContent = 'Elo ' + Store.profile.elo;
+  }
+
+  /* ---------- Segment-Buttons (Auswahlknöpfe) ---------- */
+  function bindSeg(id, key, parse) {
+    const seg = $(id);
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      Store.settings[key] = parse ? parse(b.dataset.v) : b.dataset.v;
+      Store.save();
+      syncSegs();
+      if (key === 'lang') { applyI18n(); renderSettings(); }
+    });
+  }
+  function syncSegs() {
+    const s = Store.settings;
+    const map = { segDiff: s.difficulty, segDiff2: s.difficulty, segColor: s.color, segColor2: s.color,
+      segViewHome: s.view, segView: s.view, segLang: s.lang };
+    Object.keys(map).forEach(id => {
+      $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(map[id])));
+    });
+  }
+
+  /* ---------- Startseite ---------- */
+  function renderHome() {
+    const p = Store.profile, l = Store.levelInfo();
+    $('homeName').textContent = p.name;
+    $('homeElo').textContent = p.elo;
+    $('homeLevel').textContent = l.level;
+    $('homePoints').textContent = p.points;
+    $('homeProgress').style.width = Math.round(l.progress * 100) + '%';
+    $('btnContinue').style.display = Store.current ? '' : 'none';
+    syncSegs();
+  }
+
+  /* ---------- Eröffnungen ---------- */
+  function renderOpenings() {
+    const lang = Store.settings.lang;
+    ['w', 'b'].forEach(side => {
+      $(side === 'w' ? 'openW' : 'openB').innerHTML = OPENINGS.filter(o => o.side === side).map(o =>
+        '<button class="list-item" data-open="' + o.id + '"><b>' + o.name[lang] + '</b><small>' + o.desc[lang] +
+        '</small><span class="moves">' + o.moves.slice(0, 6).join(' ') + ' …</span></button>').join('');
+    });
+  }
+
+  /* ---------- Einstellungen ---------- */
+  function renderSettings() {
+    syncSegs();
+    $('chkFeedback').checked = Store.settings.feedback;
+    $('themes').innerHTML = THEMES.map(th =>
+      '<button class="theme-btn theme-' + th + (Store.settings.theme === th ? ' on' : '') + '" data-theme="' + th + '">' +
+      '<span class="mini"><i class="light"></i><i class="dark"></i><i class="dark"></i><i class="light"></i></span>' +
+      '<b>' + t('t_' + th) + '</b></button>').join('');
+  }
+
+  /* ---------- Profil + Diagramme ---------- */
+  function renderProfile() {
+    const p = Store.profile, g = Store.games;
+    $('pName').value = p.name;
+    $('pElo').textContent = p.elo;
+    $('pLevel').textContent = Store.levelInfo().level;
+    $('pPoints').textContent = p.points;
+    $('pGames').textContent = g.length;
+    $('pWins').textContent = g.filter(x => x.result === 'win').length;
+    $('pDraws').textContent = g.filter(x => x.result === 'draw').length;
+    $('pLosses').textContent = g.filter(x => x.result === 'loss').length;
+    requestAnimationFrame(() => { drawEloChart(); drawDiffChart(); });
+  }
+
+  // Farbwerte aus CSS lesen
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  function prepCanvas(c) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = c.clientWidth, h = c.height / (c._dpr || 1);
+    c._dpr = dpr;
+    c.width = w * dpr; c.height = h * dpr;
+    const ctx = c.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.font = '12px system-ui, sans-serif';
+    return { ctx, w, h };
+  }
+
+  // Liniendiagramm: Elo-Verlauf
+  function drawEloChart() {
+    const { ctx, w, h } = prepCanvas($('chartElo'));
+    const pts = [800].concat(Store.games.map(g => g.elo));
+    ctx.clearRect(0, 0, w, h);
+    if (pts.length < 2) { ctx.fillStyle = css('--muted'); ctx.fillText(t('noGames'), 10, h / 2); return; }
+    const min = Math.min(...pts) - 20, max = Math.max(...pts) + 20;
+    const L = 40, R = 10, T = 10, B = 20;
+    const x = i => L + (i / (pts.length - 1)) * (w - L - R);
+    const y = v => T + (1 - (v - min) / (max - min)) * (h - T - B);
+    // Gitternetz + Achsenbeschriftung
+    ctx.strokeStyle = css('--line'); ctx.fillStyle = css('--muted'); ctx.lineWidth = 1;
+    [min, (min + max) / 2, max].forEach(v => {
+      ctx.beginPath(); ctx.moveTo(L, y(v)); ctx.lineTo(w - R, y(v)); ctx.stroke();
+      ctx.fillText(Math.round(v), 4, y(v) + 4);
+    });
+    // Linie
+    ctx.strokeStyle = css('--primary'); ctx.lineWidth = 2.5; ctx.beginPath();
+    pts.forEach((v, i) => (i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v))));
+    ctx.stroke();
+    // Endpunkt
+    ctx.fillStyle = css('--accent');
+    ctx.beginPath(); ctx.arc(x(pts.length - 1), y(pts[pts.length - 1]), 4, 0, 7); ctx.fill();
+  }
+
+  // Balkendiagramm: Siege/Remis/Niederlagen je Stufe
+  function drawDiffChart() {
+    const { ctx, w, h } = prepCanvas($('chartDiff'));
+    ctx.clearRect(0, 0, w, h);
+    const g = Store.games;
+    if (!g.length) { ctx.fillStyle = css('--muted'); ctx.fillText(t('noGames'), 10, h / 2); return; }
+    const cols = [1, 2, 3, 4].map(d => ({
+      d, win: g.filter(x => x.diff === d && x.result === 'win').length,
+      draw: g.filter(x => x.diff === d && x.result === 'draw').length,
+      loss: g.filter(x => x.diff === d && x.result === 'loss').length
+    }));
+    const max = Math.max(1, ...cols.map(c => c.win + c.draw + c.loss));
+    const bw = (w - 20) / 4, B = 22, H = h - B - 8;
+    const colors = { win: css('--primary'), draw: css('--accent'), loss: '#B91C1C' };
+    cols.forEach((c, i) => {
+      let yy = h - B;
+      ['win', 'draw', 'loss'].forEach(k => {
+        const hh = (c[k] / max) * H;
+        ctx.fillStyle = colors[k];
+        ctx.fillRect(10 + i * bw + bw * 0.2, yy - hh, bw * 0.6, hh);
+        yy -= hh;
+      });
+      ctx.fillStyle = css('--text');
+      ctx.textAlign = 'center';
+      ctx.fillText(t('d' + c.d), 10 + i * bw + bw / 2, h - 6);
+      ctx.textAlign = 'left';
+    });
+  }
+
+  /* ---------- Game Over ---------- */
+  App.showGameOver = function (r) {
+    show('over');
+    $('oStars').innerHTML = [1, 2, 3].map(i => '<span class="' + (i <= r.stars ? 'on' : '') + '">★</span>').join('');
+    $('oTitle').textContent = t(r.result);
+    $('oReason').textContent = t(r.reason) + (r.levelUp ? ' · 🎉 Level ' + Store.levelInfo().level + '!' : '');
+    $('oAcc').textContent = r.acc + '%';
+    $('oElo').textContent = Store.profile.elo + ' (' + (r.delta >= 0 ? '+' : '') + r.delta + ')';
+    $('oPts').textContent = '+' + r.pts;
+    // Zusammenfassung je Kategorie
+    const cats = ['best', 'good', 'inaccuracy', 'mistake', 'blunder'];
+    $('oSummary').innerHTML = cats.map(c =>
+      '<span class="chip ' + c + '">' + r.records.filter(x => x.cls === c).length + ' ' + t(c) + '</span>').join('');
+    // Liste aller eigenen Züge
+    $('oList').innerHTML = r.records.length ? r.records.map(x =>
+      '<li class="' + x.cls + '"><span class="mv">' + (Math.floor(x.ply / 2) + 1) + (x.ply % 2 ? '… ' : '. ') + x.san +
+      '</span><span class="cl">' + t(x.cls) + '</span>' +
+      (x.cls !== 'best' && x.cls !== 'good' ? '<span class="bt">' + t('better') + ': ' + x.best + '</span>' : '') +
+      '</li>').join('') : '<li>' + t('noMoves') + '</li>';
+    if (r.result === 'win') confetti(160);
+    renderTop();
+  };
+
+  /* ---------- Konfetti ---------- */
+  function confetti(n) {
+    const c = $('confetti'), ctx = c.getContext('2d');
+    c.width = innerWidth; c.height = innerHeight;
+    const colors = ['#15803D', '#A3E635', '#CA8A04', '#F7FEE7', '#22C55E'];
+    const parts = Array.from({ length: n }, () => ({
+      x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5,
+      vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6,
+      s: 5 + Math.random() * 6, col: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    let frames = 0;
+    (function loop() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.r += 0.1;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.col; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+        ctx.restore();
+      });
+      if (++frames < 220) requestAnimationFrame(loop); else ctx.clearRect(0, 0, c.width, c.height);
+    })();
+  }
+
+  /* ---------- Ereignisse verbinden ---------- */
+  function bind() {
+    $('menuBtn').onclick = openDrawer;
+    $('drawerBg').onclick = closeDrawer;
+    document.addEventListener('click', e => {
+      const n = e.target.closest('[data-nav]');
+      if (n) nav(n.dataset.nav);
+      const o = e.target.closest('[data-open]');
+      if (o) startGame(o.dataset.open);
+      const th = e.target.closest('[data-theme]');
+      if (th) { Store.settings.theme = th.dataset.theme; Store.save(); renderSettings(); }
+    });
+    bindSeg('segDiff', 'difficulty', Number); bindSeg('segDiff2', 'difficulty', Number);
+    bindSeg('segColor', 'color'); bindSeg('segColor2', 'color');
+    bindSeg('segViewHome', 'view'); bindSeg('segView', 'view');
+    bindSeg('segLang', 'lang');
+    $('chkFeedback').onchange = e => { Store.settings.feedback = e.target.checked; Store.save(); };
+    $('pName').onchange = e => { Store.profile.name = e.target.value.trim() || 'Spieler'; Store.save(); };
+    $('btnStart').onclick = () => startGame();
+    $('btnContinue').onclick = () => { show('game'); Game.resume(Store.current); };
+    $('btnAgain').onclick = () => { show('game'); Game.start(lastStart || Store.settings); };
+    $('btnHint').onclick = () => Game.hint();
+    $('btnUndo').onclick = () => Game.undo();
+    $('btnResign').onclick = () => Game.resign();
+    // Ansicht im Spiel direkt umschalten: 1D -> 2D -> 3D
+    $('btnView').onclick = () => {
+      const order = ['1d', '2d', '3d'];
+      Store.settings.view = order[(order.indexOf(Store.settings.view) + 1) % 3];
+      Store.save(); Game.render();
+    };
+    $('btnReset').onclick = () => UI.confirm(t('confirmReset'), () => { Store.reset(); show('home'); });
+    Board.init($('board'), sq => Game.tap(sq));
+  }
+
+  /* ---------- Start ---------- */
+  bind();
+  applyI18n();
+  show('home');
+
+  // Offline-Fähigkeit über Service Worker (nur bei http/https möglich)
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+})();

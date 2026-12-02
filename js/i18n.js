@@ -1,0 +1,71 @@
+// ChessQueen – Übersetzungen (Hauptsprache Deutsch, zusätzlich Englisch)
+window.I18N = {
+  de: {
+    home: 'Startseite', newGame: 'Neues Spiel', openings: 'Eröffnungen lernen', profile: 'Profil', settings: 'Einstellungen',
+    hello: 'Hallo', ready: 'Bereit für eine Partie?', startGame: 'Spiel starten', continueGame: 'Partie fortsetzen',
+    difficulty: 'Schwierigkeit', color: 'Deine Farbe', view: 'Ansicht', white: 'Weiß', black: 'Schwarz', random: 'Zufall',
+    d1: 'Anfänger', d2: 'Leicht', d3: 'Mittel', d4: 'Schwer',
+    level: 'Level', points: 'Punkte', elo: 'Elo (geschätzt)',
+    hint: 'Hinweis', undo: 'Zurück', resign: 'Aufgeben', you: 'Du', computer: 'Computer',
+    yourTurn: 'Du bist am Zug', thinking: 'Computer denkt …', check: 'Schach!',
+    noHints: 'Keine Hinweise mehr', hintShown: 'Hinweis: farbig markierter Zug',
+    confirmResign: 'Wirklich aufgeben?', yes: 'Ja', no: 'Nein',
+    win: 'Gewonnen!', loss: 'Verloren', draw: 'Remis', byMate: 'durch Schachmatt', byResign: 'durch Aufgabe',
+    byStalemate: 'durch Patt', byRepetition: 'durch Wiederholung', byMaterial: 'zu wenig Material', by50: '50-Züge-Regel',
+    analysis: 'Zuganalyse', accuracy: 'Genauigkeit', playAgain: 'Nochmal spielen', toHome: 'Zur Startseite',
+    best: 'Bester Zug', good: 'Guter Zug', inaccuracy: 'Ungenau', mistake: 'Fehler', blunder: 'Patzer',
+    better: 'Besser', noMoves: 'Keine Züge gespielt.',
+    chooseOpening: 'Wähle eine Eröffnung. Die App zeigt dir farbig den nächsten Zug.',
+    asWhite: 'Als Weiß', asBlack: 'Als Schwarz',
+    openingDone: 'Eröffnung abgeschlossen! 🎉 Jetzt spielst du frei weiter.',
+    openingLeft: 'Du hast die Eröffnung verlassen. Weiter geht\'s frei!',
+    openingNext: 'Eröffnung: markierter Zug', ok: 'OK',
+    name: 'Name', games: 'Partien', wins: 'Siege', losses: 'Niederlagen', draws: 'Remis',
+    eloHistory: 'Elo-Verlauf', results: 'Ergebnisse', byDifficulty: 'Ergebnisse je Stufe (grün = Sieg, gold = Remis, rot = Niederlage)', noGames: 'Noch keine Partien gespielt.',
+    language: 'Sprache', boardTheme: 'Schachbrett', moveFeedback: 'Zugbewertung nach jedem Zug anzeigen',
+    viewHelp: '1D = flach & schlicht, 2D = klassisch von oben, 3D = räumlich',
+    resetData: 'Alle Daten löschen', confirmReset: 'Wirklich alle Statistiken löschen?',
+    t_forest: 'Wald', t_wood: 'Holz', t_marble: 'Marmor', t_ocean: 'Ozean', t_night: 'Nacht', t_tournament: 'Turnier',
+    pointsEarned: 'Punkte erhalten', hintsLeft: 'Hinweise', saved: 'Gespeichert'
+  },
+  en: {
+    home: 'Home', newGame: 'New game', openings: 'Learn openings', profile: 'Profile', settings: 'Settings',
+    hello: 'Hello', ready: 'Ready for a game?', startGame: 'Start game', continueGame: 'Continue game',
+    difficulty: 'Difficulty', color: 'Your colour', view: 'View', white: 'White', black: 'Black', random: 'Random',
+    d1: 'Beginner', d2: 'Easy', d3: 'Medium', d4: 'Hard',
+    level: 'Level', points: 'Points', elo: 'Elo (estimated)',
+    hint: 'Hint', undo: 'Undo', resign: 'Resign', you: 'You', computer: 'Computer',
+    yourTurn: 'Your move', thinking: 'Computer is thinking …', check: 'Check!',
+    noHints: 'No hints left', hintShown: 'Hint: highlighted move',
+    confirmResign: 'Really resign?', yes: 'Yes', no: 'No',
+    win: 'You won!', loss: 'You lost', draw: 'Draw', byMate: 'by checkmate', byResign: 'by resignation',
+    byStalemate: 'by stalemate', byRepetition: 'by repetition', byMaterial: 'insufficient material', by50: '50-move rule',
+    analysis: 'Move analysis', accuracy: 'Accuracy', playAgain: 'Play again', toHome: 'Back to home',
+    best: 'Best move', good: 'Good move', inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder',
+    better: 'Better', noMoves: 'No moves played.',
+    chooseOpening: 'Pick an opening. The app highlights your next move.',
+    asWhite: 'As White', asBlack: 'As Black',
+    openingDone: 'Opening completed! 🎉 Now play on freely.',
+    openingLeft: 'You left the opening. Play on freely!',
+    openingNext: 'Opening: highlighted move', ok: 'OK',
+    name: 'Name', games: 'Games', wins: 'Wins', losses: 'Losses', draws: 'Draws',
+    eloHistory: 'Elo history', results: 'Results', byDifficulty: 'Results per level (green = win, gold = draw, red = loss)', noGames: 'No games played yet.',
+    language: 'Language', boardTheme: 'Board', moveFeedback: 'Show move rating after each move',
+    viewHelp: '1D = flat & simple, 2D = classic top view, 3D = spatial',
+    resetData: 'Delete all data', confirmReset: 'Really delete all statistics?',
+    t_forest: 'Forest', t_wood: 'Wood', t_marble: 'Marble', t_ocean: 'Ocean', t_night: 'Night', t_tournament: 'Tournament',
+    pointsEarned: 'points earned', hintsLeft: 'Hints', saved: 'Saved'
+  }
+};
+
+// Übersetzungsfunktion
+window.t = function (key) {
+  const lang = (window.Store && Store.settings.lang) || 'de';
+  return (I18N[lang] && I18N[lang][key]) || I18N.de[key] || key;
+};
+
+// Alle Elemente mit data-i18n aktualisieren
+window.applyI18n = function () {
+  document.documentElement.lang = Store.settings.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+};
