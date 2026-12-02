@@ -55,6 +55,8 @@ h3 { margin: 4px 0 10px; font-size: 20px; }
   font-size: 18px; color: var(--text); text-align: left; border-bottom: 1px solid var(--line);
 }
 .drawer button:first-of-type { margin-top: auto; }
+.install-btn[hidden] { display: none !important; }
+.drawer .install-btn { background: #ECFCCB; font-weight: 600; }
 .drawer button span { font-size: 22px; width: 28px; text-align: center; }
 
 /* ---------- Screens & Karten ---------- */
@@ -223,6 +225,27 @@ h3 { margin: 4px 0 10px; font-size: 20px; }
 .analysis li { border-color: var(--c); }
 .analysis .cl, .chip { color: var(--c); }
 .chip { background: #fff; border: 2px solid var(--c); }
+
+/* ---------- Partie nachspielen ---------- */
+.sq.bad::after { content: ''; position: absolute; inset: 0; background: rgba(220, 38, 38, .5); box-shadow: inset 0 0 0 3px #B91C1C; }
+#replayBoard { margin: 4px auto 8px; }
+.replay-info { min-height: 46px; text-align: center; font-size: 16px; }
+.replay-info .cl { color: var(--c); font-weight: 700; }
+.replay-ctrl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.replay-ctrl button { min-height: 52px; border: 2px solid var(--line); background: #fff; border-radius: 12px; font-size: 20px; color: var(--text); }
+.analysis li[data-rec] { cursor: pointer; }
+.analysis li[data-rec]:active { filter: brightness(.95); }
+
+/* ---------- Bauernumwandlung ---------- */
+.promo-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.promo-btn { aspect-ratio: 1; border: 2px solid var(--line); border-radius: 14px; background: var(--light, #FCEFCF); display: flex; align-items: center; justify-content: center; }
+.promo-btn .pc { width: 85%; height: 85%; }
+
+/* ---------- Letzte Partien ---------- */
+.recent { list-style: none; padding: 0; margin: 0; }
+.recent li { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.recent li:last-child { border-bottom: 0; }
+.recent li span.muted { font-size: 14px; }
 
 /* ---------- Toast, Popup, Konfetti ---------- */
 .toast {

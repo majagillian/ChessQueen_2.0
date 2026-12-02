@@ -1,12 +1,25 @@
 {
-  "name": "ChessQueen",
+  "id": "./",
+  "name": "ChessQueen – Schach ohne Werbung",
   "short_name": "ChessQueen",
-  "description": "Schach gegen den Computer – ohne Werbung",
+  "description": "Schach gegen den Computer – kostenlos, ohne Werbung, offline spielbar.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F7FEE7",
   "theme_color": "#15803D",
   "lang": "de",
-  "icons": [{ "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "dir": "ltr",
+  "categories": ["games", "board", "education"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "screenshots": [
+    { "src": "assets/screenshots/home.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Startseite" },
+    { "src": "assets/screenshots/game.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Spiel" }
+  ]
 }

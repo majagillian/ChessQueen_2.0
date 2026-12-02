@@ -1,0 +1,8 @@
+{
+  "appId": "de.chessqueen.app",
+  "appName": "ChessQueen",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#F7FEE7"
+  }
+}

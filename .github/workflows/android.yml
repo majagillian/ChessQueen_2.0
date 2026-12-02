@@ -1,0 +1,42 @@
+# Baut eine installierbare Android-APK (Capacitor) und stellt sie als Download bereit
+name: Android-APK bauen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Web-Dateien kopieren
+        run: |
+          mkdir www
+          cp -r index.html manifest.json sw.js css js assets www/
+      - name: Capacitor installieren und Android-Projekt erzeugen
+        run: |
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3
+          npx cap add android
+          # Hochformat erzwingen
+          sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+          # App-Icons und Startbild aus resources/ erzeugen
+          npx capacitor-assets generate --android --assetPath resources --iconBackgroundColor '#15803D' --splashBackgroundColor '#F7FEE7'
+          npx cap sync android
+      - name: APK bauen
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChessQueen-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

@@ -24,6 +24,19 @@
     confirm(msg, onYes) {
       showModal(msg, [{ label: t('no') }, { label: t('yes'), primary: true, fn: onYes }]);
     },
+    // Auswahl der Figur bei der Bauernumwandlung
+    promotion(color, onPick) {
+      $('promoBtns').innerHTML = ['q', 'r', 'b', 'n'].map(p =>
+        '<button class="promo-btn" data-p="' + p + '"><svg class="pc" viewBox="0 0 40 40"><use href="#' + color + p + '"/></svg></button>').join('');
+      Board.applyColors($('promo'));
+      $('promo').classList.add('show');
+      $('promoBtns').onclick = e => {
+        const b = e.target.closest('[data-p]');
+        if (!b) return;
+        $('promo').classList.remove('show');
+        onPick(b.dataset.p);
+      };
+    },
     gameInfo(info) {
       $('hintCount').textContent = info.hintsLeft;
       $('btnHint').classList.toggle('disabled', info.hintsLeft <= 0);
@@ -130,6 +143,8 @@
   function renderSettings() {
     syncSegs();
     $('chkFeedback').checked = Store.settings.feedback;
+    $('chkSound').checked = Store.settings.sound;
+    $('chkVibration').checked = Store.settings.vibration;
     $('themes').innerHTML = THEMES.map(th =>
       '<button class="theme-btn theme-' + th + (Store.settings.theme === th ? ' on' : '') + '" data-theme="' + th + '">' +
       '<span class="mini"><i class="light"><svg viewBox="0 0 40 40"><use href="#wq"/></svg></i><i class="dark"><svg viewBox="0 0 40 40"><use href="#bn"/></svg></i>' +
@@ -170,6 +185,13 @@
     $('pWins').textContent = g.filter(x => x.result === 'win').length;
     $('pDraws').textContent = g.filter(x => x.result === 'draw').length;
     $('pLosses').textContent = g.filter(x => x.result === 'loss').length;
+    // Letzte 10 Partien (neueste zuerst)
+    const icons = { win: '🏆', draw: '🤝', loss: '❌' };
+    const locale = Store.settings.lang === 'en' ? 'en-GB' : 'de-DE';
+    $('pRecent').innerHTML = g.length ? g.slice(-10).reverse().map(x =>
+      '<li class="' + x.result + '"><span>' + icons[x.result] + ' <b>' + t(x.result) + '</b> · ' + t('d' + x.diff) + '</span>' +
+      '<span class="muted">' + new Date(x.date).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) +
+      ' · ' + x.acc + '% · Elo ' + x.elo + '</span></li>').join('') : '<li class="muted">' + t('noGames') + '</li>';
     requestAnimationFrame(() => { drawEloChart(); drawDiffChart(); });
   }
 
@@ -242,10 +264,31 @@
   }
 
   /* ---------- Game Over ---------- */
+  // Ergebnis-Screen: zuerst nur Ergebnis, Analyse folgt (siehe showAnalysis)
   App.showGameOver = function (r) {
     show('over');
-    $('oStars').innerHTML = [1, 2, 3].map(i => '<span class="' + (i <= r.stars ? 'on' : '') + '">★</span>').join('');
+    $('oStars').innerHTML = [1, 2, 3].map(() => '<span>★</span>').join('');
     $('oTitle').textContent = t(r.result);
+    $('oReason').textContent = t(r.reason);
+    ['oAcc', 'oElo', 'oPts'].forEach(id => { $(id).textContent = '…'; });
+    $('oSummary').innerHTML = ''; $('oList').innerHTML = '';
+    $('oPending').style.display = '';
+    $('oProgTxt').textContent = t('analyzing');
+    $('oProg').style.width = '0%';
+    replay = { history: r.history, color: r.color, records: [], idx: r.history.length, focus: null };
+    renderReplay();
+    if (r.result === 'win') confetti(160);
+  };
+
+  App.analysisProgress = function (done, total) {
+    $('oProgTxt').textContent = t('analyzing') + ' ' + done + '/' + total;
+    $('oProg').style.width = Math.round(done / total * 100) + '%';
+  };
+
+  // Ergebnis der gründlichen Analyse anzeigen
+  App.showAnalysis = function (r) {
+    $('oPending').style.display = 'none';
+    $('oStars').innerHTML = [1, 2, 3].map(i => '<span class="' + (i <= r.stars ? 'on' : '') + '">★</span>').join('');
     $('oReason').textContent = t(r.reason) + (r.levelUp ? ' · 🎉 Level ' + Store.levelInfo().level + '!' : '');
     $('oAcc').textContent = r.acc + '%';
     $('oElo').textContent = Store.profile.elo + ' (' + (r.delta >= 0 ? '+' : '') + r.delta + ')';
@@ -253,16 +296,54 @@
     // Zusammenfassung je Kategorie
     const cats = ['best', 'good', 'inaccuracy', 'mistake', 'blunder'];
     $('oSummary').innerHTML = cats.map(c =>
-      '<span class="chip ' + c + '">' + r.records.filter(x => x.cls === c).length + ' ' + t(c) + '</span>').join('');
-    // Liste aller eigenen Züge
-    $('oList').innerHTML = r.records.length ? r.records.map(x =>
-      '<li class="' + x.cls + '"><span class="mv">' + (Math.floor(x.ply / 2) + 1) + (x.ply % 2 ? '… ' : '. ') + x.san +
+      '<span class="chip ' + c + '">' + r.records.filter(x => x.cls === c).length + ' ' + t(c) + '</span>').join('') +
+      (r.records.length ? '<p class="muted small">' + t('tapMove') + '</p>' : '');
+    // Liste aller eigenen Züge – antippen zeigt den Zug auf dem Brett
+    $('oList').innerHTML = r.records.length ? r.records.map((x, i) =>
+      '<li class="' + x.cls + '" data-rec="' + i + '"><span class="mv">' + (Math.floor(x.ply / 2) + 1) + (x.ply % 2 ? '… ' : '. ') + x.san +
       '</span><span class="cl">' + t(x.cls) + '</span>' +
       (x.cls !== 'best' && x.cls !== 'good' ? '<span class="bt">' + t('better') + ': ' + x.best + '</span>' : '') +
       '</li>').join('') : '<li>' + t('noMoves') + '</li>';
-    if (r.result === 'win') confetti(160);
+    if (replay && current === 'over') { replay.records = r.records; renderReplay(); }
     renderTop();
   };
+
+  /* ---------- Partie nachspielen ---------- */
+  let replay = null;
+  function renderReplay() {
+    if (!replay) return;
+    const R = replay, chess = new Chess(), marks = {};
+    const add = (sq, c) => { (marks[sq] = marks[sq] || []).push(c); };
+    const n = R.history.length;
+    const upto = R.focus ? R.focus.ply : R.idx;
+    for (let i = 0; i < upto; i++) chess.move(R.history[i]);
+    let info;
+    const num = ply => (Math.floor(ply / 2) + 1) + (ply % 2 ? '… ' : '. ');
+    if (R.focus) {
+      // Stellung vor dem eigenen Zug: rot = gespielt, grün = besser
+      const f = R.focus;
+      add(f.from, 'bad'); add(f.to, 'bad');
+      if (f.cls !== 'best') { add(f.bestFrom, 'hint'); add(f.bestTo, 'hint'); }
+      info = '<b>' + num(f.ply) + f.san + '</b> – <span class="' + f.cls + ' cl">' + t(f.cls) + '</span>' +
+        (f.cls !== 'best' ? '<br><small>' + f.san + ' ' + t('played') + ' · ' + f.best + ' ' + t('betterGreen') + '</small>' : '');
+    } else {
+      const h = chess.history({ verbose: true }), last = h[h.length - 1];
+      if (last) { add(last.from, 'last'); add(last.to, 'last'); }
+      const rec = R.records.find(x => x.ply === upto - 1);
+      info = upto === 0 || !last ? t('start') : '<b>' + t('move') + ' ' + upto + '/' + n + ': ' + num(upto - 1) + last.san + '</b>' +
+        (rec ? ' – <span class="' + rec.cls + ' cl">' + t(rec.cls) + '</span>' : '');
+    }
+    Board.renderStatic($('replayBoard'), { game: chess, flipped: R.color === 'b', marks });
+    $('replayInfo').innerHTML = info;
+  }
+  function replayStep(cmd) {
+    if (!replay) return;
+    const R = replay;
+    if (R.focus) { R.idx = R.focus.ply; R.focus = null; }
+    const n = R.history.length;
+    R.idx = cmd === 'first' ? 0 : cmd === 'last' ? n : cmd === 'prev' ? Math.max(0, R.idx - 1) : Math.min(n, R.idx + 1);
+    renderReplay();
+  }
 
   /* ---------- Konfetti ---------- */
   function confetti(n) {
@@ -296,6 +377,14 @@
       if (n) nav(n.dataset.nav);
       const o = e.target.closest('[data-open]');
       if (o) startGame(o.dataset.open);
+      const rp = e.target.closest('[data-rp]');
+      if (rp) replayStep(rp.dataset.rp);
+      const rec = e.target.closest('[data-rec]');
+      if (rec && replay && replay.records[rec.dataset.rec]) {
+        replay.focus = replay.records[rec.dataset.rec];
+        renderReplay();
+        $('replayBoard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       const th = e.target.closest('[data-theme]');
       if (th) {
         // Theme wählen setzt eigene Farben zurück – Figuren passen dann zum Brett
@@ -308,6 +397,8 @@
     bindSeg('segViewHome', 'view'); bindSeg('segView', 'view');
     bindSeg('segLang', 'lang');
     $('chkFeedback').onchange = e => { Store.settings.feedback = e.target.checked; Store.save(); };
+    $('chkSound').onchange = e => { Store.settings.sound = e.target.checked; Store.save(); if (e.target.checked) Sound.play('move'); };
+    $('chkVibration').onchange = e => { Store.settings.vibration = e.target.checked; Store.save(); if (e.target.checked && navigator.vibrate) navigator.vibrate(40); };
     $('pName').onchange = e => { Store.profile.name = e.target.value.trim() || 'Spieler'; Store.save(); };
     $('btnStart').onclick = () => startGame();
     $('btnContinue').onclick = () => { show('game'); Game.resume(Store.current); };
@@ -340,6 +431,25 @@
   bind();
   applyI18n();
   show('home');
+
+  // Installieren: Chrome/Android meldet, dass die App installierbar ist -> eigenen Knopf zeigen
+  let installEvent = null;
+  const installBtns = [$('installMenu'), $('installHome')];
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    installEvent = e;
+    installBtns.forEach(b => { b.hidden = false; });
+  });
+  installBtns.forEach(b => b.addEventListener('click', () => {
+    if (!installEvent) return;
+    installEvent.prompt();
+    installEvent.userChoice.finally(() => {
+      installEvent = null;
+      installBtns.forEach(x => { x.hidden = true; });
+      closeDrawer();
+    });
+  }));
+  window.addEventListener('appinstalled', () => UI.toast(t('installed')));
 
   // Offline-Fähigkeit über Service Worker (nur bei http/https möglich)
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

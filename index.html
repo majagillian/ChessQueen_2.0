@@ -6,7 +6,12 @@
   <meta name="theme-color" content="#15803D">
   <title>ChessQueen</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="assets/icons/icon.svg">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Schach gegen den Computer – kostenlos, ohne Werbung, offline spielbar.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -26,6 +31,7 @@
     <button data-nav="openings"><span>📖</span><b data-i18n="openings"></b></button>
     <button data-nav="profile"><span>👤</span><b data-i18n="profile"></b></button>
     <button data-nav="settings"><span>⚙️</span><b data-i18n="settings"></b></button>
+    <button class="install-btn" id="installMenu" hidden><span>📲</span><b data-i18n="install"></b></button>
   </nav>
 
   <main>
@@ -64,6 +70,7 @@
 
       <!-- Hauptaktionen unten in der Daumenzone -->
       <div class="bottom-actions">
+        <button class="btn ghost install-btn" id="installHome" hidden>📲 <span data-i18n="install"></span></button>
         <button class="btn secondary" id="btnContinue" data-i18n="continueGame"></button>
         <button class="btn ghost" data-nav="openings">📖 <span data-i18n="openings"></span></button>
         <button class="btn primary big" id="btnStart" data-i18n="startGame"></button>
@@ -105,8 +112,20 @@
       </div>
       <div class="card">
         <h3 data-i18n="analysis"></h3>
+        <!-- Fortschritt der gründlichen Analyse -->
+        <div id="oPending"><p class="muted" id="oProgTxt"></p><div class="progress"><div id="oProg"></div></div></div>
         <div class="cls-summary" id="oSummary"></div>
         <ol class="analysis" id="oList"></ol>
+      </div>
+      <!-- Partie nachspielen -->
+      <div class="card">
+        <h3 data-i18n="replay"></h3>
+        <div class="board-wrap" id="replayBoard"></div>
+        <div class="replay-info" id="replayInfo"></div>
+        <div class="replay-ctrl">
+          <button data-rp="first" aria-label="Anfang">⏮</button><button data-rp="prev" aria-label="Zurück">◀</button>
+          <button data-rp="next" aria-label="Weiter">▶</button><button data-rp="last" aria-label="Ende">⏭</button>
+        </div>
       </div>
       <div class="bottom-actions">
         <button class="btn ghost" data-nav="home" data-i18n="toHome"></button>
@@ -142,6 +161,7 @@
           <div><small data-i18n="losses"></small><strong id="pLosses"></strong></div>
         </div>
       </div>
+      <div class="card"><h3 data-i18n="recentGames"></h3><ul class="recent" id="pRecent"></ul></div>
       <div class="card"><h3 data-i18n="eloHistory"></h3><canvas id="chartElo" height="180"></canvas></div>
       <div class="card"><h3 data-i18n="byDifficulty"></h3><canvas id="chartDiff" height="160"></canvas></div>
     </section>
@@ -165,6 +185,8 @@
           <button data-v="random" data-i18n="random"></button>
         </div>
         <label class="toggle"><input type="checkbox" id="chkFeedback"><span data-i18n="moveFeedback"></span></label>
+        <label class="toggle"><input type="checkbox" id="chkSound"><span>🔊 <span data-i18n="sound"></span></span></label>
+        <label class="toggle"><input type="checkbox" id="chkVibration"><span>📳 <span data-i18n="vibration"></span></span></label>
       </div>
       <div class="card">
         <label class="lbl" data-i18n="boardTheme"></label>
@@ -190,6 +212,7 @@
 
   <!-- Toast, Popup, Konfetti -->
   <div class="toast" id="toast"></div>
+  <div class="modal-bg" id="promo"><div class="modal"><p data-i18n="promote"></p><div class="promo-btns" id="promoBtns"></div></div></div>
   <div class="modal-bg" id="modal"><div class="modal"><p id="modalText"></p><div class="modal-btns" id="modalBtns"></div></div></div>
   <canvas id="confetti"></canvas>
 
@@ -197,6 +220,8 @@
   <script src="js/lib/chess.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/engine.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/sound.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/openings.js"></script>
   <script src="js/lib/three.min.js"></script>

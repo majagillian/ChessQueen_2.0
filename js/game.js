@@ -23,7 +23,7 @@ window.Game = (function () {
       selected: null,
       hint: null,           // {from,to}
       aiMark: null,         // {from,to} – letzter Gegenzug
-      aiTimer: null, markTimer: null,
+      aiTimer: null, markTimer: null, token: 0, busy: false,
       opening, openingActive: !!opening,
       over: false
     };
@@ -38,7 +38,7 @@ window.Game = (function () {
     chess.load_pgn(saved.pgn);
     S = {
       chess, color: saved.color, diff: saved.diff, hintsLeft: saved.hintsLeft, records: saved.records || [],
-      selected: null, hint: null, aiMark: null, aiTimer: null, markTimer: null,
+      selected: null, hint: null, aiMark: null, aiTimer: null, markTimer: null, token: 0, busy: false,
       opening: saved.opening ? OPENINGS.find(o => o.id === saved.opening) : null,
       openingActive: !!saved.openingActive, over: false
     };
@@ -81,11 +81,16 @@ window.Game = (function () {
 
   // Tipp auf ein Feld
   function tap(sq) {
-    if (!S || S.over || S.chess.turn() !== S.color || S.aiTimer) return;
+    if (!S || S.over || S.chess.turn() !== S.color || S.aiTimer || S.busy) return;
     const piece = S.chess.get(sq);
     if (S.selected) {
       const move = S.chess.moves({ square: S.selected, verbose: true }).find(m => m.to === sq);
-      if (move) { playerMove(move); return; }
+      if (move) {
+        // Bauernumwandlung: Spieler wählt die neue Figur
+        if (move.promotion) UI.promotion(S.color, type => playerMove(move, type));
+        else playerMove(move);
+        return;
+      }
     }
     // eigene Figur auswählen / abwählen
     S.selected = piece && piece.color === S.color && S.selected !== sq ? sq : null;
@@ -93,15 +98,17 @@ window.Game = (function () {
   }
 
   // Spielerzug ausführen inkl. Bewertung
-  function playerMove(move) {
-    // Bewertung aller Züge (Tiefe 1 + Ruhesuche – schnell) für die Analyse
+  function playerMove(move, promo) {
+    if (promo) move = S.chess.moves({ square: move.from, verbose: true }).find(m => m.to === move.to && m.promotion === promo);
+    // Schnelle Bewertung (Tiefe 1 + Ruhesuche) für die Rückmeldung direkt nach dem Zug
     const scored = Engine.scoreMoves(S.chess, 1);
     const best = scored[0];
     const mine = scored.find(x => x.move.san === move.san) || best;
     const loss = Math.max(0, Math.min(1000, best.score - mine.score));
-    const rec = { ply: S.chess.history().length, san: move.san, best: best.move.san, loss, cls: classify(loss, move.san === best.move.san) };
+    const rec = { ply: S.chess.history().length, san: move.san, best: best.move.san, loss, cls: Engine.classify(loss, move.san === best.move.san) };
 
-    S.chess.move({ from: move.from, to: move.to, promotion: 'q' }); // Bauernumwandlung: automatisch Dame
+    const done = S.chess.move({ from: move.from, to: move.to, promotion: move.promotion });
+    Sound.forMove(done, S.chess);
     S.records.push(rec);
     S.selected = null; S.hint = null;
     clearAiMark();
@@ -112,27 +119,23 @@ window.Game = (function () {
     if (!checkEnd()) scheduleAi();
   }
 
-  // Verlust in Centipawns -> Kategorie
-  function classify(loss, isBest) {
-    if (isBest || loss <= 15) return 'best';
-    if (loss <= 60) return 'good';
-    if (loss <= 150) return 'inaccuracy';
-    if (loss <= 350) return 'mistake';
-    return 'blunder';
-  }
   function icon(cls) {
     return { best: '★', good: '👍', inaccuracy: '?!', mistake: '?', blunder: '??' }[cls];
   }
 
-  // Gegenzug mit Verzögerung planen
+  // Gegenzug: KI rechnet im Hintergrund, Zug erscheint nach mindestens AI_DELAY_MS
   function scheduleAi() {
     UI.status(t('thinking'));
-    S.aiTimer = setTimeout(() => {
-      const book = bookMove();
-      const m = book || Engine.aiMove(S.chess, S.diff);
+    const token = ++S.token;
+    const book = bookMove();
+    const calc = book ? Promise.resolve(book) : AI.request('aiMove', S.chess.history(), { level: S.diff });
+    const wait = new Promise(r => { S.aiTimer = setTimeout(r, AI_DELAY_MS); });
+    Promise.all([calc, wait]).then(([m]) => {
+      if (!S || token !== S.token || S.over) return; // inzwischen zurückgenommen/beendet
       S.aiTimer = null;
       if (!m) return;
-      const done = S.chess.move({ from: m.from, to: m.to, promotion: 'q' });
+      const done = S.chess.move({ from: m.from, to: m.to, promotion: m.promotion || 'q' });
+      Sound.forMove(done, S.chess);
       // Gegenzug für 5 Sekunden einfärben
       S.aiMark = { from: done.from, to: done.to };
       clearTimeout(S.markTimer);
@@ -141,17 +144,26 @@ window.Game = (function () {
       render();
       persist();
       checkEnd();
-    }, AI_DELAY_MS);
+    });
   }
 
   function clearAiMark() { S.aiMark = null; clearTimeout(S.markTimer); }
 
   // Hinweis anzeigen (max. 5 pro Spiel)
   function hint() {
-    if (!S || S.over || S.chess.turn() !== S.color || S.aiTimer) return;
+    if (!S || S.over || S.chess.turn() !== S.color || S.aiTimer || S.busy) return;
     if (S.hintsLeft <= 0) { UI.toast(t('noHints')); return; }
-    const b = bookMove() || (Engine.bestMove(S.chess, 2, 1500) || {}).move;
-    if (!b) return;
+    const book = bookMove();
+    if (book) return showHint(book);
+    S.busy = true;
+    UI.status('💡 …');
+    const token = S.token;
+    AI.request('hint', S.chess.history()).then(b => {
+      S.busy = false;
+      if (token === S.token && b && !S.over) showHint(b); else render();
+    });
+  }
+  function showHint(b) {
     S.hintsLeft--;
     S.hint = { from: b.from, to: b.to };
     S.selected = b.from;
@@ -164,6 +176,7 @@ window.Game = (function () {
   function undo() {
     if (!S || S.over) return;
     if (S.aiTimer) { clearTimeout(S.aiTimer); S.aiTimer = null; }
+    S.token++; S.busy = false; // laufende KI-Antworten verwerfen
     const hist = S.chess.history();
     if (!hist.length) return;
     S.chess.undo();
@@ -202,12 +215,24 @@ window.Game = (function () {
 
   function finish(result, reason) {
     S.over = true;
+    S.token++;
     clearTimeout(S.aiTimer); S.aiTimer = null;
-    // Genauigkeit: Durchschnitt aus 100 - Verlust/3 je Zug
-    const acc = S.records.length
-      ? Math.round(S.records.reduce((a, r) => a + Math.max(0, 100 - r.loss / 3), 0) / S.records.length) : 0;
-    const res = Store.recordGame(result, S.diff, acc, S.records.length);
-    setTimeout(() => App.showGameOver({ result, reason, acc, records: S.records, ...res }), result === 'win' ? 900 : 1300);
+    Store.current = null;
+    const history = S.chess.history();
+    const quick = S.records, diff = S.diff, color = S.color; // festhalten – S kann durch neues Spiel ersetzt werden
+    Sound.play(result);
+    // Ergebnis-Screen sofort zeigen, Analyse läuft im Hintergrund
+    const shown = new Promise(r => setTimeout(() => { App.showGameOver({ result, reason, history, color, pending: true }); r(); }, result === 'win' ? 700 : 1000));
+    const analysis = AI.request('analyze', history, { plies: quick.map(r => r.ply) }, (d, n) => App.analysisProgress(d, n));
+    // Analyse erst anzeigen, wenn der Ergebnis-Screen sichtbar ist
+    Promise.all([analysis, shown]).then(([records]) => {
+      if (!records || !records.length) records = quick;
+      // Genauigkeit: Durchschnitt aus 100 - Verlust/3 je Zug
+      const acc = records.length
+        ? Math.round(records.reduce((a, r) => a + Math.max(0, 100 - r.loss / 3), 0) / records.length) : 0;
+      const res = Store.recordGame(result, diff, acc, records.length);
+      App.showAnalysis({ result, reason, acc, records, history, color, ...res });
+    });
   }
 
   // Brett + Statusleiste zeichnen
@@ -236,7 +261,7 @@ window.Game = (function () {
     const legal = S.selected ? S.chess.moves({ square: S.selected, verbose: true }).map(m => m.to) : [];
     Board.render({ game: S.chess, flipped: S.color === 'b', marks, legal, view: Store.settings.view, theme: Store.settings.theme });
 
-    if (!S.over && !S.aiTimer) {
+    if (!S.over && !S.aiTimer && !S.busy) {
       let st = S.chess.in_check() ? t('check') + ' ' : '';
       st += S.chess.turn() === S.color ? t('yourTurn') : t('thinking');
       if (bookMove() && S.chess.turn() === S.color) st = '📖 ' + t('openingNext');

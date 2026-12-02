@@ -38,6 +38,12 @@ window.Board = (function () {
     }
     el.parentElement.style.display = '';
     box3d.style.display = 'none';
+    el.innerHTML = frameHtml(opts);
+  }
+
+  // HTML für Brett + Rahmen mit Koordinaten (1D/2D)
+  function frameHtml(opts) {
+    const { game, flipped, marks = {}, legal = [], view } = opts;
     const board = game.board();
     const lang = Store.settings.lang;
     let html = '';
@@ -65,12 +71,18 @@ window.Board = (function () {
     const files = [...Array(8)].map((_, k) => FILES[flipped ? 7 - k : k]);
     const ranks = [...Array(8)].map((_, k) => flipped ? k + 1 : 8 - k);
     const row = arr => arr.map(x => '<span>' + x + '</span>').join('');
-    el.innerHTML =
-      '<div class="cf ct">' + row(files) + '</div>' +
+    return '<div class="cf ct">' + row(files) + '</div>' +
       '<div class="cr cl">' + row(ranks) + '</div>' +
       '<div class="board">' + html + '</div>' +
       '<div class="cr crr">' + row(ranks) + '</div>' +
       '<div class="cf cb">' + row(files) + '</div>';
+  }
+
+  // Statisches 2D-Brett in beliebigem Container (z. B. Partie nachspielen)
+  function renderStatic(wrap, opts) {
+    wrap.className = 'board-wrap view-2d theme-' + Store.settings.theme;
+    applyColors(wrap);
+    wrap.innerHTML = '<div class="frame">' + frameHtml(Object.assign({ view: '2d' }, opts)) + '</div>';
   }
 
   // Eigene Farben als CSS-Variablen setzen (leer = Farbe des Themes)
@@ -97,5 +109,5 @@ window.Board = (function () {
     return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * amt).toString(16).padStart(2, '0')).join('');
   }
 
-  return { init, render, applyColors };
+  return { init, render, renderStatic, applyColors };
 })();

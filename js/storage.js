@@ -4,7 +4,7 @@ window.Store = (function () {
   const KEY = 'chessqueen_v1';
 
   const defaults = {
-    settings: { lang: 'de', theme: 'classic', view: '2d', difficulty: 2, color: 'w', feedback: true,
+    settings: { lang: 'de', theme: 'classic', view: '2d', difficulty: 2, color: 'w', feedback: true, sound: true, vibration: true,
       colors: { light: '', dark: '', frame: '', pw: '', pb: '' } }, // leere Farbe = Standard
     profile: { name: 'Spieler', elo: 800, points: 0 },
     games: [],   // {date, result, diff, elo, acc, moves}

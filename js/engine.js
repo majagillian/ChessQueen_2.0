@@ -129,7 +129,7 @@
         if (!cur || s > alpha) { alpha = s; cur = { move: m, score: s }; }
       }
       if (aborted) break;
-      if (cur) best = cur;
+      if (cur) { best = cur; best.depth = d; }
     }
     return best;
   }
@@ -164,5 +164,46 @@
     return b && b.move;
   }
 
-  global.Engine = { evaluate, bestMove, moveValue, scoreMoves, aiMove, LEVELS, MATE };
+  // Verlust in Centipawns -> Bewertungskategorie
+  function classify(loss, isBest) {
+    if (isBest || loss <= 15) return 'best';
+    if (loss <= 60) return 'good';
+    if (loss <= 150) return 'inaccuracy';
+    if (loss <= 350) return 'mistake';
+    return 'blunder';
+  }
+
+  // Gründliche Analyse ausgewählter Züge einer Partie (Tiefe 2 + Ruhesuche)
+  function analyze(game, history, plies, progress) {
+    const out = [];
+    for (let i = 0; i < plies.length; i++) {
+      const ply = plies[i];
+      // Stellung vor dem Zug herstellen (bei ungültigen Daten abbrechen statt endlos zu laufen)
+      while (game.history().length > ply) game.undo();
+      while (game.history().length < ply) { if (!game.move(history[game.history().length])) return out; }
+      const san = history[ply];
+      const best = bestMove(game, 2, 900);
+      const move = game.moves({ verbose: true }).find(m => m.san === san);
+      if (!best || !move) continue;
+      const mine = move.san === best.move.san ? best.score : moveValue(game, move, best.depth || 1);
+      const loss = Math.max(0, Math.min(1000, best.score - mine));
+      out.push({ ply, san, best: best.move.san, bestFrom: best.move.from, bestTo: best.move.to,
+        from: move.from, to: move.to, loss, cls: classify(loss, move.san === best.move.san) });
+      if (progress) progress(i + 1, plies.length);
+    }
+    return out;
+  }
+
+  // Einheitliche Schnittstelle für Worker und direkten Aufruf
+  // moves: bisherige Züge (SAN) – so bleibt auch die Stellungswiederholung erhalten
+  function handle(method, moves, args, progress) {
+    const g = new global.Chess();
+    if (method === 'analyze') return analyze(g, moves, args.plies, progress);
+    moves.forEach(m => g.move(m));
+    if (method === 'aiMove') return aiMove(g, args.level);
+    if (method === 'hint') { const b = bestMove(g, 2, 1500); return b && b.move; }
+    return null;
+  }
+
+  global.Engine = { evaluate, bestMove, moveValue, scoreMoves, aiMove, classify, analyze, handle, LEVELS, MATE };
 })(typeof window !== 'undefined' ? window : globalThis);

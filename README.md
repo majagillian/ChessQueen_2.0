@@ -16,17 +16,41 @@ Mobile Web-App (PWA) für Android im Hochformat. Hauptsprache Deutsch, zusätzli
 - Gegenzug mit Verzögerung, **5 Sekunden gold markiert**
 - Optionale Zugbewertung nach jedem Zug (Einstellungen)
 - **Eröffnungstrainer** mit 10 Eröffnungen – nächster Zug blau markiert, Pop-up am Ende
-- **Zuganalyse** nach dem Spiel (Bester Zug / Gut / Ungenau / Fehler / Patzer + besserer Zug)
-- Profil mit Statistik, Elo-Schätzung, Level, Punkten und Diagrammen
+- **Zuganalyse** nach dem Spiel (gründlich, mit Fortschrittsanzeige): Bester Zug / Gut / Ungenau / Fehler / Patzer + besserer Zug
+- **Partie nachspielen** Zug für Zug; Antippen eines Zugs zeigt ihn auf dem Brett (rot = gespielt, grün = besser)
+- **Bauernumwandlung** mit Auswahl (Dame, Turm, Läufer, Springer)
+- Computer rechnet im Hintergrund (Web Worker) – die App bleibt flüssig
+- Töne und Vibration (abschaltbar)
+- **Installierbar** (PWA) und als **Android-APK**
+- Profil mit Statistik, Elo-Schätzung, Level, Punkten, Diagrammen und Liste der letzten Partien
 - Sterne & Konfetti bei Sieg
 - Alles lokal gespeichert (LocalStorage), läuft komplett offline
 
-## Starten
+## Installieren auf dem Android-Handy
 
-### Variante A – direkt öffnen (am schnellsten)
-`index.html` im Browser öffnen (Doppelklick). Alles funktioniert, nur die Offline-Installation (Service Worker) nicht.
+### Variante 1 – als Web-App (empfohlen, am einfachsten)
+**Einmalig einrichten (nur der Repo-Besitzer):** Auf GitHub im Repository → **Settings → Pages → Build and deployment → Source: „GitHub Actions“** wählen.
+Danach veröffentlicht der Workflow „Web-App veröffentlichen“ die App bei jedem Push automatisch unter:
 
-### Variante B – lokaler Server (empfohlen, mit Offline-Modus)
+**https://majagillian.github.io/ChessQueen_2.0/**
+
+Auf dem Handy:
+1. Adresse in **Chrome** öffnen.
+2. Auf **„📲 App installieren“** tippen (Startseite oder Menü) – oder Chrome-Menü ⋮ → **„App installieren“**.
+3. ChessQueen erscheint als App auf dem Startbildschirm und läuft danach auch **offline**.
+
+### Variante 2 – als APK-Datei
+Der Workflow „Android-APK bauen“ erzeugt bei jedem Push eine APK:
+1. Auf GitHub → **Actions → „Android-APK bauen“** → letzten Lauf öffnen.
+2. Unten unter **Artifacts** „ChessQueen-APK“ herunterladen und entpacken.
+3. `app-debug.apk` aufs Handy kopieren und öffnen (Installation aus „unbekannten Quellen“ erlauben).
+
+## Lokal starten (Entwicklung)
+
+### Direkt öffnen
+`index.html` im Browser öffnen (Doppelklick). Alles funktioniert; die KI rechnet dann ohne Hintergrund-Thread, Installation/Offline sind nur über http(s) möglich.
+
+### Lokaler Server (empfohlen)
 Voraussetzung: [Node.js](https://nodejs.org) ab Version 18.
 
 ```bash
@@ -43,34 +67,24 @@ npm start
 
 Dann im Browser <http://localhost:8080> öffnen.
 
-### Auf dem Android-Handy testen
-1. Handy und PC im selben WLAN.
-2. `npm start` auf dem PC ausführen, IP des PCs herausfinden (z. B. `192.168.0.10`).
-3. Im Chrome auf dem Handy `http://192.168.0.10:8080` öffnen.
-4. Chrome-Menü ⋮ → **„Zum Startbildschirm hinzufügen“**.
-
-> Hinweis: Die volle Offline-Installation als App erfordert HTTPS (z. B. GitHub Pages) oder `localhost`.
-
-### Optional: Als echte Android-App (APK) bauen
-Mit [Capacitor](https://capacitorjs.com) (Android Studio nötig):
-
-```bash
-npm install @capacitor/core @capacitor/cli @capacitor/android
-```
+### APK selbst bauen (optional)
+Benötigt Android Studio / Android SDK und Java 17:
 
 ```bash
 mkdir www && cp -r index.html manifest.json sw.js css js assets www/
 ```
 
 ```bash
-npx cap init ChessQueen de.chessqueen.app --web-dir www
+npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3
 ```
 
 ```bash
-npx cap add android && npx cap open android
+npx cap add android && npx capacitor-assets generate --android --assetPath resources && npx cap sync android
 ```
 
-In Android Studio: *Build → Build APK*.
+```bash
+cd android && ./gradlew assembleDebug
+```
 
 ## Dateistruktur
 
@@ -79,7 +93,10 @@ index.html          Alle Screens (Start, Spiel, Ergebnis, Eröffnungen, Profil, 
 css/style.css       Design (Farbpalette „Wald“), Brett-Themes, 1D/2D/3D-Ansichten
 js/app.js           Navigation, Seitenmenü, Einstellungen, Statistik-Diagramme, Konfetti
 js/game.js          Spiellogik: Züge, Hinweise, Zurücknehmen, KI-Verzögerung, Eröffnungstrainer, Analyse
-js/engine.js        Schach-KI (Alpha-Beta-Suche + Bewertung), Schwierigkeitsstufen
+js/engine.js        Schach-KI (Alpha-Beta-Suche + Bewertung), Schwierigkeitsstufen, Analyse
+js/engine-worker.js KI im Hintergrund-Thread
+js/ai.js            Schnittstelle zur KI (Worker oder direkt)
+js/sound.js         Töne (WebAudio) und Vibration
 js/board.js         Zeichnet das Brett (1D/2D) und die farbigen Markierungen
 js/board3d.js       3D-Ansicht: Figuren-Modelle, Kamera, Tippen per Raycasting, Zug-Animation
 js/openings.js      Eröffnungsdaten
@@ -88,7 +105,10 @@ js/i18n.js          Texte Deutsch / Englisch
 js/pieces.js        Figuren-Grafiken (SVG)
 js/lib/chess.js     Schachregeln (Bibliothek chess.js)
 js/lib/three.min.js 3D-Grafik (Bibliothek three.js)
-sw.js, manifest.json  Offline-Modus / PWA
+sw.js, manifest.json  Offline-Modus / Installation (PWA)
+resources/          Vorlagen für Android-Icons und Startbild
+capacitor.config.json  Einstellungen für die Android-App
+.github/workflows/  Automatische Veröffentlichung (Pages) und APK-Build
 assets/             Schrift Fredoka, App-Icon
 ```
 
