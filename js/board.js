@@ -76,12 +76,25 @@ window.Board = (function () {
   // Eigene Farben als CSS-Variablen setzen (leer = Farbe des Themes)
   function applyColors(target) {
     const col = Store.settings.colors || {};
+    // Figurenfarben: eigene Wahl > aus eigenen Feldfarben abgeleitet > Farben des Themes
+    const derived = {
+      pw: col.pw || (col.light ? mix(col.light, '#ffffff', 0.45) : ''),
+      pb: col.pb || (col.dark ? mix(col.dark, '#000000', 0.5) : '')
+    };
     ['light', 'dark', 'frame', 'pw', 'pb'].forEach(k => {
-      if (col[k]) target.style.setProperty('--' + k, col[k]); else target.style.removeProperty('--' + k);
+      const v = col[k] || derived[k];
+      if (v) target.style.setProperty('--' + k, v); else target.style.removeProperty('--' + k);
     });
     if (col.frame) target.style.setProperty('--frame3d', col.frame); else target.style.removeProperty('--frame3d');
     // eigene Feldfarben ersetzen auch Holz-/Marmor-Muster
     target.classList.toggle('custom-board', !!(col.light || col.dark));
+  }
+
+  // Zwei Hex-Farben mischen (amt = Anteil der Zielfarbe)
+  function mix(hex, target, amt) {
+    const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const a = p(hex), b = p(target);
+    return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * amt).toString(16).padStart(2, '0')).join('');
   }
 
   return { init, render, applyColors };

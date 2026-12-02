@@ -23,9 +23,9 @@ window.I18N = {
     name: 'Name', games: 'Partien', wins: 'Siege', losses: 'Niederlagen', draws: 'Remis',
     eloHistory: 'Elo-Verlauf', results: 'Ergebnisse', byDifficulty: 'Ergebnisse je Stufe (grün = Sieg, gold = Remis, rot = Niederlage)', noGames: 'Noch keine Partien gespielt.',
     language: 'Sprache', boardTheme: 'Schachbrett', moveFeedback: 'Zugbewertung nach jedem Zug anzeigen',
-    viewHelp: '1D = flach & schlicht, 2D = klassisch von oben, 3D = Holzbrett räumlich',
+    viewHelp: '1D = flach & schlicht, 2D = klassisch von oben, 3D = räumlich mit Animation',
     resetData: 'Alle Daten löschen', confirmReset: 'Wirklich alle Statistiken löschen?',
-    customColors: 'Eigene Farben', colorsHelp: 'Gilt für 1D, 2D und 3D.', resetColors: 'Standardfarben',
+    customColors: 'Eigene Farben', colorsHelp: 'Gilt für 1D, 2D und 3D. Die Figuren passen sich automatisch dem Brett an, außer du wählst eigene Figurenfarben.', resetColors: 'Standardfarben',
     c_light: 'Helle Felder', c_dark: 'Dunkle Felder', c_frame: 'Rahmen', c_pw: 'Weiße Figuren', c_pb: 'Schwarze Figuren',
     t_classic: 'Klassisch', t_forest: 'Wald', t_wood: 'Holz', t_marble: 'Marmor', t_ocean: 'Ozean', t_night: 'Nacht', t_tournament: 'Turnier',
     pointsEarned: 'Punkte erhalten', hintsLeft: 'Hinweise', saved: 'Gespeichert'
@@ -53,9 +53,9 @@ window.I18N = {
     name: 'Name', games: 'Games', wins: 'Wins', losses: 'Losses', draws: 'Draws',
     eloHistory: 'Elo history', results: 'Results', byDifficulty: 'Results per level (green = win, gold = draw, red = loss)', noGames: 'No games played yet.',
     language: 'Language', boardTheme: 'Board', moveFeedback: 'Show move rating after each move',
-    viewHelp: '1D = flat & simple, 2D = classic top view, 3D = spatial wooden board',
+    viewHelp: '1D = flat & simple, 2D = classic top view, 3D = spatial with animation',
     resetData: 'Delete all data', confirmReset: 'Really delete all statistics?',
-    customColors: 'Custom colours', colorsHelp: 'Applies to 1D, 2D and 3D.', resetColors: 'Default colours',
+    customColors: 'Custom colours', colorsHelp: 'Applies to 1D, 2D and 3D. Pieces match the board automatically unless you pick your own piece colours.', resetColors: 'Default colours',
     c_light: 'Light squares', c_dark: 'Dark squares', c_frame: 'Frame', c_pw: 'White pieces', c_pb: 'Black pieces',
     t_classic: 'Classic', t_forest: 'Forest', t_wood: 'Wood', t_marble: 'Marble', t_ocean: 'Ocean', t_night: 'Night', t_tournament: 'Tournament',
     pointsEarned: 'points earned', hintsLeft: 'Hints', saved: 'Saved'

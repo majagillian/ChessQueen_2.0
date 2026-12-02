@@ -1,5 +1,5 @@
 // ChessQueen – Service Worker: speichert alle Dateien für die Offline-Nutzung
-const CACHE = 'chessqueen-v3';
+const CACHE = 'chessqueen-v4';
 const FILES = [
   './', 'index.html', 'manifest.json', 'css/style.css',
   'js/pieces.js', 'js/lib/chess.js', 'js/i18n.js', 'js/engine.js', 'js/storage.js',

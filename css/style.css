@@ -156,17 +156,18 @@ h3 { margin: 4px 0 10px; font-size: 20px; }
 .sq.check { background: radial-gradient(circle, #EF4444 0%, #F87171 45%, transparent 75%), var(--dark) !important; }
 
 /* ---------- Brett-Themes (Farbe & Stil) ---------- */
-.theme-classic { --light: #FCEFCF; --dark: #A26E4E; --frame: #1F1F1F; --frame3d: #5C2E14; }
-.theme-forest { --light: #ECFCCB; --dark: #4D9A5B; --frame: #14532D; }
-.theme-wood { --light: #E9C48F; --dark: #7A3E1D; --frame: #5C2E14; }
+/* Jedes Brett hat passende Figurenfarben: --pw (helle) und --pb (dunkle Figuren) */
+.theme-classic { --light: #FCEFCF; --dark: #A26E4E; --frame: #1F1F1F; --frame3d: #5C2E14; --pw: #FFF4DC; --pb: #4A2C17; }
+.theme-forest { --light: #ECFCCB; --dark: #4D9A5B; --frame: #14532D; --pw: #D9F99D; --pb: #14532D; }
+.theme-wood { --light: #E9C48F; --dark: #7A3E1D; --frame: #5C2E14; --pw: #F2D3A2; --pb: #5A2D12; }
 .theme-wood .sq.dark { background: repeating-linear-gradient(95deg, #7A3E1D 0 5px, #6E3618 5px 8px, #84462A 8px 11px); }
 .theme-wood .sq.light { background: repeating-linear-gradient(95deg, #E9C48F 0 5px, #DFB880 5px 8px, #EDCB9A 8px 11px); }
-.theme-marble { --light: #F4F4F5; --dark: #A1A1AA; --frame: #52525B; }
+.theme-marble { --light: #F4F4F5; --dark: #A1A1AA; --frame: #52525B; --pw: #FFFFFF; --pb: #27272A; }
 .theme-marble .sq.light { background: radial-gradient(circle at 30% 20%, #fff, #E4E4E7); }
 .theme-marble .sq.dark { background: radial-gradient(circle at 70% 70%, #A1A1AA, #71717A); }
-.theme-ocean { --light: #E0F2FE; --dark: #3B82C4; --frame: #1E3A5F; }
-.theme-night { --light: #9CA3AF; --dark: #374151; --frame: #111827; }
-.theme-tournament { --light: #EEEED2; --dark: #769656; --frame: #4B6334; }
+.theme-ocean { --light: #E0F2FE; --dark: #3B82C4; --frame: #1E3A5F; --pw: #E0F2FE; --pb: #1E3A8A; }
+.theme-night { --light: #9CA3AF; --dark: #374151; --frame: #111827; --pw: #F9FAFB; --pb: #0B0F17; }
+.theme-tournament { --light: #EEEED2; --dark: #769656; --frame: #4B6334; --pw: #FAFAE8; --pb: #2F4A1E; }
 
 /* Theme-Auswahl in den Einstellungen */
 .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -174,6 +175,8 @@ h3 { margin: 4px 0 10px; font-size: 20px; }
 .theme-btn.on { border-color: var(--primary); }
 .theme-btn .mini { display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 1; border-radius: 8px; overflow: hidden; margin-bottom: 6px; border: 3px solid var(--frame); }
 .theme-btn .light { background: var(--light); }
+.theme-btn .mini i { display: flex; align-items: center; justify-content: center; }
+.theme-btn .mini svg { width: 85%; height: 85%; }
 .theme-btn .dark { background: var(--dark); }
 
 /* ---------- Eigene Farben (Einstellungen) ---------- */

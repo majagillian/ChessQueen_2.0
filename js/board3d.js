@@ -364,7 +364,7 @@ window.Board3D = (function () {
       boardMesh.material[2] = new THREE.MeshStandardMaterial({ map: boardTexture(colors, flipped), roughness: 0.55 });
       boardMesh.material[0].color.set(colors.frame).multiplyScalar(0.7);
     }
-    setPieceColors(Store.settings.colors && Store.settings.colors.pw || DEF_W, Store.settings.colors && Store.settings.colors.pb || DEF_B);
+    setPieceColors(st.getPropertyValue('--pw').trim() || DEF_W, st.getPropertyValue('--pb').trim() || DEF_B);
     syncPieces(game);
     addMarks(marks, legal, game);
     startLoop();

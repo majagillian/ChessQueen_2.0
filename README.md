@@ -9,6 +9,7 @@ Mobile Web-App (PWA) für Android im Hochformat. Hauptsprache Deutsch, zusätzli
 - Farbe wählen: Weiß, Schwarz oder Zufall
 - Ansichten **1D** (flach, Buchstaben), **2D** (klassisch, Koordinaten am Rahmen) und **3D** (echte 3D-Grafik mit three.js: gedrechselte Holzfiguren, Licht & Schatten, **animierte Züge** – der Springer springt wirklich im Bogen)
 - 7 Schachbretter (Klassisch, Wald, Holz, Marmor, Ozean, Nacht, Turnier)
+- Figurenfarben passen automatisch zum Brett (z. B. Wald = hell-/dunkelgrün, Holz = hell-/dunkelbraun)
 - **Eigene Farben** für helle/dunkle Felder, Rahmen, weiße und schwarze Figuren (Einstellungen, mit Vorschau)
 - **5 Hinweise pro Spiel** – grün leuchtend markiert
 - **Beliebig viele Züge zurücknehmen**

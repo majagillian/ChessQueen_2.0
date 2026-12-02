@@ -132,7 +132,8 @@
     $('chkFeedback').checked = Store.settings.feedback;
     $('themes').innerHTML = THEMES.map(th =>
       '<button class="theme-btn theme-' + th + (Store.settings.theme === th ? ' on' : '') + '" data-theme="' + th + '">' +
-      '<span class="mini"><i class="light"></i><i class="dark"></i><i class="dark"></i><i class="light"></i></span>' +
+      '<span class="mini"><i class="light"><svg viewBox="0 0 40 40"><use href="#wq"/></svg></i><i class="dark"><svg viewBox="0 0 40 40"><use href="#bn"/></svg></i>' +
+      '<i class="dark"><svg viewBox="0 0 40 40"><use href="#wn"/></svg></i><i class="light"><svg viewBox="0 0 40 40"><use href="#bq"/></svg></i></span>' +
       '<b>' + t('t_' + th) + '</b></button>').join('');
     renderColors();
   }
@@ -151,7 +152,7 @@
       if (/^#[0-9a-f]{3}$/i.test(v)) return '#' + v.slice(1).split('').map(c => c + c).join('');
       return '#000000';
     };
-    const defaults = { light: st.getPropertyValue('--light'), dark: st.getPropertyValue('--dark'), frame: st.getPropertyValue('--frame'), pw: '#ffffff', pb: '#000000' };
+    const defaults = { light: st.getPropertyValue('--light'), dark: st.getPropertyValue('--dark'), frame: st.getPropertyValue('--frame'), pw: st.getPropertyValue('--pw'), pb: st.getPropertyValue('--pb') };
     document.querySelectorAll('[data-color]').forEach(inp => {
       const k = inp.dataset.color;
       inp.value = toHex(Store.settings.colors[k] || defaults[k]);
@@ -297,8 +298,8 @@
       if (o) startGame(o.dataset.open);
       const th = e.target.closest('[data-theme]');
       if (th) {
-        // Theme wählen setzt eigene Brettfarben zurück (Figurenfarben bleiben)
-        Object.assign(Store.settings.colors, { light: '', dark: '', frame: '' });
+        // Theme wählen setzt eigene Farben zurück – Figuren passen dann zum Brett
+        Object.assign(Store.settings.colors, { light: '', dark: '', frame: '', pw: '', pb: '' });
         Store.settings.theme = th.dataset.theme; Store.save(); renderSettings();
       }
     });
@@ -324,7 +325,7 @@
       inp.addEventListener('input', () => {
         Store.settings.colors[inp.dataset.color] = inp.value;
         Store.save();
-        Board.applyColors($('colorPreview'));
+        renderColors();
       });
     });
     $('btnColorsReset').onclick = () => {
