@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
     tags: ['v*']   # Versions-Tag (z. B. v1.0.0) -> zusätzlich GitHub-Release mit APK
+  release:
+    types: [published]   # Release auf GitHub angelegt -> APK wird angehängt
   workflow_dispatch:
 
 permissions:
@@ -44,12 +46,16 @@ jobs:
         with:
           name: ChessQueen-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Release mit APK anlegen (nur bei Versions-Tag)
+      - name: APK an Release hängen (nur bei Versions-Tag / Release)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk ChessQueen-${GITHUB_REF_NAME}.apk
-          gh release create "$GITHUB_REF_NAME" ChessQueen-${GITHUB_REF_NAME}.apk \
-            --repo "$GITHUB_REPOSITORY" --title "ChessQueen ${GITHUB_REF_NAME}" \
-            --notes "Android-APK zum direkten Installieren (Debug-Build, nicht für den Play Store signiert). Download, antippen, Installation aus unbekannten Quellen einmalig erlauben."
+          TAG="$GITHUB_REF_NAME"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "ChessQueen-$TAG.apk"
+          # Release anlegen, falls es noch nicht existiert (z. B. bei reinem Tag-Push)
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "ChessQueen $TAG" \
+              --notes "Android-APK zum direkten Installieren (Debug-Build, nicht für den Play Store signiert)."
+          # APK hochladen (ersetzt eine evtl. vorhandene Datei gleichen Namens)
+          gh release upload "$TAG" "ChessQueen-$TAG.apk" --repo "$GITHUB_REPOSITORY" --clobber
