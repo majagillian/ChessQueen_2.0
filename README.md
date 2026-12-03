@@ -7,7 +7,8 @@ Mobile Web-App (PWA) für Android im Hochformat. Hauptsprache Deutsch, zusätzli
 
 - **6 realistische Schwierigkeitsstufen** von ca. Elo 800 bis 2400 – mit Testpartien eingemessen (Stockfish-Engine, offline)
 - Farbe wählen: Weiß, Schwarz oder Zufall
-- Ansichten **1D** (flach, Buchstaben), **2D** (klassisch, Koordinaten am Rahmen) und **3D** (echte 3D-Grafik mit three.js: gedrechselte Holzfiguren, Licht & Schatten, **animierte Züge** – der Springer springt wirklich im Bogen)
+- Ansichten **1D** (flach, Buchstaben), **2D** (klassisch, Koordinaten am Rahmen) und **3D** (echte 3D-Grafik mit three.js, fast senkrecht von oben für guten Überblick und leichtes Antippen: gedrechselte Holzfiguren, Licht & Schatten, **animierte Züge** – der Springer springt wirklich im Bogen)
+- Dunkles, edles Design in Smaragdgrün mit Gold-Akzenten; Navigation über **Tab-Leiste unten** (Start, Spielen, Lernen, Profil, Optionen)
 - 7 Schachbretter (Klassisch, Wald, Holz, Marmor, Ozean, Nacht, Turnier)
 - Figurenfarben passen automatisch zum Brett (z. B. Wald = hell-/dunkelgrün, Holz = hell-/dunkelbraun)
 - **Eigene Farben** für helle/dunkle Felder, Rahmen, weiße und schwarze Figuren (Einstellungen, mit Vorschau)
@@ -46,7 +47,7 @@ Danach veröffentlicht der Workflow „Web-App veröffentlichen“ die App bei j
 
 Auf dem Handy:
 1. Adresse in **Chrome** öffnen.
-2. Auf **„📲 App installieren“** tippen (Startseite oder Menü) – oder Chrome-Menü ⋮ → **„App installieren“**.
+2. Auf **„📲 App installieren“** tippen (Startseite) – oder Chrome-Menü ⋮ → **„App installieren“**.
 3. ChessQueen erscheint als App auf dem Startbildschirm und läuft danach auch **offline**.
 
 ### Variante 2 – als APK-Datei (empfohlen fürs Handy)
@@ -106,8 +107,8 @@ cd android && ./gradlew assembleDebug
 
 ```
 index.html          Alle Screens (Start, Spiel, Ergebnis, Eröffnungen, Profil, Einstellungen)
-css/style.css       Design (Farbpalette „Wald“), Brett-Themes, 1D/2D/3D-Ansichten
-js/app.js           Navigation, Seitenmenü, Einstellungen, Statistik-Diagramme, Konfetti
+css/style.css       Design (dunkles Smaragd + Gold), Brett-Themes, 1D/2D/3D-Ansichten
+js/app.js           Navigation (Tab-Leiste), Einstellungen, Statistik-Diagramme, Konfetti
 js/game.js          Spiellogik: Züge, Hinweise, Zurücknehmen, KI-Verzögerung, Eröffnungstrainer, Analyse
 js/levels.js        Schwierigkeitsstufen (Elo + Engine-Einstellungen)
 js/stockfish.js     Anbindung der Stockfish-Engine (UCI im Web Worker)

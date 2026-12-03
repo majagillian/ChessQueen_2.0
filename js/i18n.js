@@ -32,6 +32,7 @@ window.I18N = {
     customColors: 'Eigene Farben', colorsHelp: 'Gilt für 1D, 2D und 3D. Die Figuren passen sich automatisch dem Brett an, außer du wählst eigene Figurenfarben.', resetColors: 'Standardfarben',
     c_light: 'Helle Felder', c_dark: 'Dunkle Felder', c_frame: 'Rahmen', c_pw: 'Weiße Figuren', c_pb: 'Schwarze Figuren',
     t_classic: 'Klassisch', t_forest: 'Wald', t_wood: 'Holz', t_marble: 'Marmor', t_ocean: 'Ozean', t_night: 'Nacht', t_tournament: 'Turnier',
+    tabHome: 'Start', tabGame: 'Spielen', tabOpenings: 'Lernen', tabProfile: 'Profil', tabSettings: 'Optionen',
     pointsEarned: 'Punkte erhalten', hintsLeft: 'Hinweise', saved: 'Gespeichert'
   },
   en: {
@@ -66,6 +67,7 @@ window.I18N = {
     customColors: 'Custom colours', colorsHelp: 'Applies to 1D, 2D and 3D. Pieces match the board automatically unless you pick your own piece colours.', resetColors: 'Default colours',
     c_light: 'Light squares', c_dark: 'Dark squares', c_frame: 'Frame', c_pw: 'White pieces', c_pb: 'Black pieces',
     t_classic: 'Classic', t_forest: 'Forest', t_wood: 'Wood', t_marble: 'Marble', t_ocean: 'Ocean', t_night: 'Night', t_tournament: 'Tournament',
+    tabHome: 'Home', tabGame: 'Play', tabOpenings: 'Learn', tabProfile: 'Profile', tabSettings: 'Settings',
     pointsEarned: 'points earned', hintsLeft: 'Hints', saved: 'Saved'
   }
 };

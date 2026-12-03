@@ -35,7 +35,7 @@ jobs:
           # Hochformat erzwingen
           sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
           # App-Icons und Startbild aus resources/ erzeugen
-          npx capacitor-assets generate --android --assetPath resources --iconBackgroundColor '#15803D' --splashBackgroundColor '#F7FEE7'
+          npx capacitor-assets generate --android --assetPath resources --iconBackgroundColor '#064E3B' --splashBackgroundColor '#022C22'
           npx cap sync android
       - name: APK bauen
         run: |

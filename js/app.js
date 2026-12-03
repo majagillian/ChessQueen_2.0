@@ -69,7 +69,9 @@
     if (current === 'game' && name !== 'game') Game.stop();
     current = name;
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'scr-' + name));
-    closeDrawer();
+    // aktiven Tab markieren (Spiel und Ergebnis gehören zum Tab „Spielen“)
+    const tab = (name === 'over') ? 'game' : name;
+    document.querySelectorAll('#tabbar [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     window.scrollTo(0, 0);
     if (name === 'home') renderHome();
     if (name === 'profile') renderProfile();
@@ -77,8 +79,12 @@
     if (name === 'openings') renderOpenings();
     renderTop();
   }
-  function openDrawer() { $('drawer').classList.add('open'); $('drawerBg').classList.add('show'); }
-  function closeDrawer() { $('drawer').classList.remove('open'); $('drawerBg').classList.remove('show'); }
+  // Tab „Spielen“: laufende Partie fortsetzen, sonst neue Partie starten
+  function tabGame() {
+    if (current === 'game') return;
+    if (Store.current) { show('game'); Game.resume(Store.current); }
+    else startGame();
+  }
 
   function nav(target) {
     if (target === 'newgame') return startGame();
@@ -350,7 +356,7 @@
   function confetti(n) {
     const c = $('confetti'), ctx = c.getContext('2d');
     c.width = innerWidth; c.height = innerHeight;
-    const colors = ['#15803D', '#A3E635', '#CA8A04', '#F7FEE7', '#22C55E'];
+    const colors = ['#10B981', '#34D399', '#E5B53A', '#FDE68A', '#ECFDF5'];
     const parts = Array.from({ length: n }, () => ({
       x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5,
       vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6,
@@ -371,8 +377,11 @@
 
   /* ---------- Ereignisse verbinden ---------- */
   function bind() {
-    $('menuBtn').onclick = openDrawer;
-    $('drawerBg').onclick = closeDrawer;
+    $('tabbar').addEventListener('click', e => {
+      const b = e.target.closest('[data-tab]');
+      if (!b) return;
+      if (b.dataset.tab === 'game') tabGame(); else show(b.dataset.tab);
+    });
     document.addEventListener('click', e => {
       const n = e.target.closest('[data-nav]');
       if (n) nav(n.dataset.nav);
@@ -435,7 +444,7 @@
 
   // Installieren: Chrome/Android meldet, dass die App installierbar ist -> eigenen Knopf zeigen
   let installEvent = null;
-  const installBtns = [$('installMenu'), $('installHome')];
+  const installBtns = [$('installHome')];
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     installEvent = e;
@@ -447,7 +456,6 @@
     installEvent.userChoice.finally(() => {
       installEvent = null;
       installBtns.forEach(x => { x.hidden = true; });
-      closeDrawer();
     });
   }));
   window.addEventListener('appinstalled', () => UI.toast(t('installed')));

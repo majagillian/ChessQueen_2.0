@@ -1,6 +1,6 @@
 // ChessQueen – Service Worker: Offline-Nutzung
 // Strategie: zuerst Netzwerk (damit Updates sofort ankommen), ohne Netz aus dem Cache.
-const CACHE = 'chessqueen-v7';
+const CACHE = 'chessqueen-v8';
 const FILES = [
   './', 'index.html', 'manifest.json', 'css/style.css',
   'js/pieces.js', 'js/lib/chess.js', 'js/i18n.js', 'js/engine.js', 'js/ai.js', 'js/engine-worker.js', 'js/sound.js',

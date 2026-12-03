@@ -3,6 +3,6 @@
   "appName": "ChessQueen",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#F7FEE7"
+    "backgroundColor": "#03201A"
   }
 }

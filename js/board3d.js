@@ -34,7 +34,7 @@ window.Board3D = (function () {
     container.appendChild(renderer.domElement);
 
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+    camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100); // kleiner Öffnungswinkel = wenig Verzerrung
 
     // Licht: weiches Umgebungslicht + Hauptlicht mit Schatten
     scene.add(new THREE.HemisphereLight(0xfff4e0, 0x2a1a10, 0.5));
@@ -64,6 +64,16 @@ window.Board3D = (function () {
       const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
       const ray = new THREE.Raycaster();
       ray.setFromCamera(ndc, camera);
+      // 1) Figur direkt getroffen? Dann zählt ihr Feld (auch wenn die Figur ins Nachbarfeld ragt)
+      const meshes = Object.keys(pieceMeshes).map(sq => pieceMeshes[sq].mesh);
+      const hits = ray.intersectObjects(meshes, true);
+      if (hits.length) {
+        let o = hits[0].object;
+        while (o.parent && meshes.indexOf(o) < 0) o = o.parent;
+        const sq = Object.keys(pieceMeshes).find(k => pieceMeshes[k].mesh === o);
+        if (sq) return onTap(sq);
+      }
+      // 2) sonst: Schnittpunkt mit der Brettebene (y = 0)
       const hit = new THREE.Vector3();
       if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return;
       const f = Math.floor(hit.x + 4), r = 8 - Math.floor(hit.z + 4);
@@ -333,15 +343,20 @@ window.Board3D = (function () {
   }
 
   /* ---------- Kamera & Größe ---------- */
+  // Kamera fast senkrecht von oben (leicht geneigt, damit die Figuren plastisch bleiben):
+  // so ist die Partie leicht zu überblicken und jedes Feld gut antippbar.
+  const TILT = 0.30;   // Neigung in Radiant (≈ 17°)
   function layout(flipped) {
-    const w = container.clientWidth || 360, h = Math.round(w * 0.92);
+    const w = container.clientWidth || 360, h = w;   // quadratisch wie das 2D-Brett
     const size = renderer.getSize(new THREE.Vector2());
-    if (size.x !== w || size.y !== h) { renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    if (size.x !== w || size.y !== h) { renderer.setSize(w, h); camera.aspect = 1; camera.updateProjectionMatrix(); }
     if (flippedNow !== flipped) {
       flippedNow = flipped;
       const s = flipped ? -1 : 1;
-      camera.position.set(0, 11.6, 9.4 * s);
-      camera.lookAt(0, 0, 0.9 * s);
+      // Abstand so wählen, dass das ganze Brett samt Rahmen ins Bild passt
+      const dist = (SIZE / 2 + 0.35) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      camera.position.set(0, Math.cos(TILT) * dist, Math.sin(TILT) * dist * s);
+      camera.lookAt(0, 0, 0.12 * s);
     }
   }
 
