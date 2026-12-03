@@ -49,11 +49,17 @@ Auf dem Handy:
 2. Auf **„📲 App installieren“** tippen (Startseite oder Menü) – oder Chrome-Menü ⋮ → **„App installieren“**.
 3. ChessQueen erscheint als App auf dem Startbildschirm und läuft danach auch **offline**.
 
-### Variante 2 – als APK-Datei
-Der Workflow „Android-APK bauen“ erzeugt bei jedem Push eine APK:
-1. Auf GitHub → **Actions → „Android-APK bauen“** → letzten Lauf öffnen.
-2. Unten unter **Artifacts** „ChessQueen-APK“ herunterladen und entpacken.
-3. `app-debug.apk` aufs Handy kopieren und öffnen (Installation aus „unbekannten Quellen“ erlauben).
+### Variante 2 – als APK-Datei (empfohlen fürs Handy)
+**Einfachster Weg:** Auf GitHub → **Releases** → neueste Version → `ChessQueen-v….apk` herunterladen:
+https://github.com/majagillian/ChessQueen_2.0/releases/latest
+
+1. Die APK auf dem Handy herunterladen und antippen.
+2. Installation aus „unbekannten Quellen“ einmalig erlauben.
+3. Fertig – ChessQueen läuft komplett offline.
+
+Neue Version veröffentlichen (Entwickler): Tag pushen, z. B. `git tag v1.0.1 && git push origin v1.0.1` –
+der Workflow „Android-APK bauen“ legt dann automatisch ein Release mit der APK an.
+Zusätzlich wird bei jedem Push auf `main` eine APK unter **Actions → „Android-APK bauen“ → Artifacts** abgelegt.
 
 ## Lokal starten (Entwicklung)
 
